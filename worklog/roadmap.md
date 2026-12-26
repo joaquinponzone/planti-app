@@ -22,7 +22,8 @@ Actualizado: 2026-12-26
 | — | Filtro por estado de riego (Peligro, Aviso, Al día) | ✅ | [filtro](2026-11-10-filtro-por-estado.md) |
 | — | Ambientes plegables y "Plegar todos" | ✅ | [plegar](2026-11-10-ambientes-plegables.md) |
 | — | Importar dos veces un backup viejo ya no duplica | ✅ | [import](2026-11-10-import-sin-duplicados.md) |
-| — | UI para el celular: tamaños táctiles, encabezado, tarjetas y diálogos | ✅ (falta probar en la PWA instalada) | [ui mobile](2026-12-26-ui-mobile.md) |
+| — | UI para el celular: tamaños táctiles, encabezado, tarjetas y diálogos | ✅ (falta probar en la PWA instalada) | [ui mobile](2026-12-26-ui-mobile-imprv/2026-12-26-ui-mobile.md) |
+| — | Next 16.4.6 por avisos de seguridad | ✅ | [next 16.4.6](2026-12-26-next-16-4-6.md) |
 | 6 | Push: VAPID, `web-push`, cron diario, pantalla de rutinas | pendiente | — |
 | 7 | Fotos con Vercel Blob | pendiente | — |
 
