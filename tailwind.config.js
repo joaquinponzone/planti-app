@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
 	darkMode: ["class"],
+	// En pantallas táctiles el hover queda pegado después de tocar: el botón se
+	// veía hundido hasta tocar otra cosa. Con esto, `hover:` sólo existe con mouse.
+	future: { hoverOnlyWhenSupported: true },
 	content: [
 	  "./pages/**/*.{ts,tsx}",
 	  "./components/**/*.{ts,tsx}",
@@ -83,7 +86,12 @@ module.exports = {
 		},
 	  },
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [
+	  require("tailwindcss-animate"),
+	  // `touch:` mira con qué se toca y no el ancho: un iPad también necesita
+	  // botones de 44 px, y una ventana angosta en la compu no.
+	  require("tailwindcss/plugin")(({ addVariant }) => addVariant("touch", "@media (pointer: coarse)")),
+	],
   }
   
   

@@ -1,6 +1,7 @@
 import type React from "react"
 
 import { AccountMenu } from "@/components/account-menu"
+import { AppHeaderLead } from "@/components/app-header-lead"
 import { ConfigPopover } from "@/components/config-popover"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { requireUser } from "@/lib/dal"
@@ -13,11 +14,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <>
-      <header className="container mx-auto p-4 pb-0 bg-background">
-        <div className="flex justify-end gap-2">
-          <ConfigPopover warningDays={user.warningDays} dangerDays={user.dangerDays} />
-          <ThemeToggle />
-          <AccountMenu email={user.email} />
+      <header className="border-b-4 border-black dark:border-primary md:border-b-0">
+        <div className="container mx-auto flex items-center gap-2 px-4 py-2.5 md:pb-0 md:pt-4">
+          <AppHeaderLead />
+          <div className="ml-auto flex gap-2">
+            <ConfigPopover warningDays={user.warningDays} dangerDays={user.dangerDays} />
+            <ThemeToggle />
+            <AccountMenu email={user.email} />
+          </div>
         </div>
       </header>
       {children}

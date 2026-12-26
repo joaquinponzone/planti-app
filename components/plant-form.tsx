@@ -29,7 +29,7 @@ function SubmitButton({ mode }: { mode: "create" | "edit" }) {
     <Button
       type="submit"
       disabled={pending}
-      className="h-14 flex-1 bg-primary hover:bg-primary/90 text-primary-foreground text-xl font-bold border-4 border-black neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+      className="h-14 sm:flex-1 bg-primary hover:bg-primary/90 text-primary-foreground text-xl font-bold border-4 border-black neo-brutalist-shadow neo-press transition-all"
     >
       <Icon className={`mr-2 h-6 w-6 ${pending ? "animate-spin" : ""}`} />
       {mode === "create" ? "Crear planta" : "Guardar cambios"}
@@ -113,13 +113,13 @@ export function PlantForm({
         />
       </div>
 
-      <div className="flex gap-4 pt-4">
+      <div className="flex flex-col gap-4 pt-4 sm:flex-row">
         <SubmitButton mode={mode} />
         {mode === "edit" && (
           <Button
             type="button"
             variant="outline"
-            className="h-14 text-lg flex-1 border-2 border-black hover:bg-destructive/30 bg-neutral-100 dark:bg-neutral-900 hover:text-destructive-foreground neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+            className="h-14 text-lg sm:flex-1 border-2 border-black hover:bg-destructive/30 bg-neutral-100 dark:bg-neutral-900 hover:text-destructive-foreground neo-brutalist-shadow neo-press transition-all"
             onClick={() => router.back()}
           >
             Cancelar

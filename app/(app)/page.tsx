@@ -25,15 +25,20 @@ export default async function Home() {
   const collapsedLocations = parseCollapsedLocations((await cookies()).get(COLLAPSED_LOCATIONS_COOKIE)?.value)
 
   return (
-    <main className="container mx-auto p-4 md:p-8 pt-0">
+    <main className="container mx-auto p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
-        <header className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight border-b-4 border-black dark:border-primary pb-2 mb-2">Planti</h1>
-          <div className="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-3">
+        {/*
+          En el celular la marca está en la barra (`AppHeaderLead`) y "Agregar
+          planta" en la fila de controles de la lista: acá queda sólo el título
+          para lectores de pantalla, y las plantas empiezan más arriba.
+        */}
+        <header className="md:mb-8">
+          <h1 className="sr-only md:not-sr-only md:text-5xl md:font-black md:tracking-tight md:border-b-4 md:border-black md:dark:border-primary md:pb-2 md:mb-2">Planti</h1>
+          <div className="hidden md:flex justify-between items-center mb-6 gap-3">
             <p className="text-lg font-medium text-muted-foreground">¡Mantené vivas a tus plantas!</p>
             <Link
               href="/add-plant"
-              className="flex items-center gap-2 bg-primary/30 dark:bg-primary dark:hover:bg-primary/90 text-primary-foreground font-bold py-2 px-4 border-2 border-black neo-brutalist-shadow transition-all hover:translate-x-1 hover:translate-y-1 hover:shadow-none w-fit"
+              className="flex items-center gap-2 bg-primary/30 dark:bg-primary dark:hover:bg-primary/90 text-primary-foreground font-bold py-2 px-4 border-2 border-black neo-brutalist-shadow transition-all neo-press w-fit"
             >
               <PlusCircle size={20} />
               <span>Agregar planta</span>

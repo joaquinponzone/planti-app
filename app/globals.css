@@ -79,5 +79,24 @@
   .neo-brutalist-shadow {
     box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
   }
+
+  /*
+   * Hundirse al apretar: el botón tapa su propia sombra. Con mouse, ya al pasar
+   * por encima; con el dedo, sólo mientras se toca.
+   */
+  .neo-press {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .neo-press:active {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .neo-press:hover {
+      transform: translate(4px, 4px);
+      box-shadow: none;
+    }
+  }
 }
 

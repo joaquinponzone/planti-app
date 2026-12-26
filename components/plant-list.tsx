@@ -14,6 +14,7 @@ import {
   MoreVertical,
   NotebookText,
   Pencil,
+  PlusCircle,
   Trash2,
 } from "lucide-react"
 
@@ -85,12 +86,11 @@ function PlantCard({
         },
       )}
     >
-      <div className="flex items-center p-4">
-        <div className="flex-grow">
-          <span className="flex gap-2 items-center">
-            <h3 className="text-xl font-bold">{plant.name}</h3>
-          </span>
-          <hr className="my-2 w-3/4 border-2 border-black" />
+      <div className="flex items-center gap-3 p-3 md:p-4">
+        {/* Todo el texto abre el detalle: en el celular reemplaza al botón de la libreta. */}
+        <Link href={`/plant/${plant.id}`} className="flex min-w-0 flex-1 flex-col justify-center touch:min-h-11 touch:active:opacity-60">
+          <h3 className="text-lg font-bold leading-snug [overflow-wrap:anywhere] md:text-xl">{plant.name}</h3>
+          <hr className="my-2 hidden w-3/4 shrink-0 border-2 border-black md:block" />
           <div className="flex flex-col gap-1">
             {plant.daysSinceLastWatered !== null && (
               <p className="text-sm">
@@ -101,17 +101,19 @@ function PlantCard({
               </p>
             )}
           </div>
-        </div>
+        </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-3 md:gap-2">
           <Button
             onClick={() => startWatering(async () => void (await addCareActivity({ plantId: plant.id, type: "watered" })))}
             disabled={watering}
             className={cn(
-              "bg-blue-500 hover:bg-blue-600 text-white border-2 border-black neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all",
+              "bg-blue-500 hover:bg-blue-600 text-white border-2 border-black neo-brutalist-shadow neo-press transition-all",
               {
-                "animate-pulse": status === "warning" && !watering,
-                "animate-bounce": status === "danger" && !watering,
+                // Sólo en pantallas grandes: en el celular, un botón que salta es más
+                // difícil de acertar con el dedo.
+                "md:motion-safe:animate-pulse": status === "warning" && !watering,
+                "md:motion-safe:animate-bounce": status === "danger" && !watering,
               },
             )}
             size="icon"
@@ -120,23 +122,24 @@ function PlantCard({
             <span className="sr-only">Regar</span>
           </Button>
 
-          <Link href={`/plant/${plant.id}`}>
-            <Button
-              variant="outline"
-              size="icon"
-              className="border-2 border-black hover:bg-primary hover:text-primary-foreground neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
-            >
+          <Button
+            asChild
+            variant="outline"
+            size="icon"
+            className="hidden md:inline-flex border-2 border-black hover:bg-primary hover:text-primary-foreground neo-brutalist-shadow neo-press transition-all"
+          >
+            <Link href={`/plant/${plant.id}`}>
               <NotebookText className="h-5 w-5" />
               <span className="sr-only">Detalle</span>
-            </Button>
-          </Link>
+            </Link>
+          </Button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
                 size="icon"
-                className="border-2 border-black hover:bg-primary hover:text-primary-foreground neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+                className="border-2 border-black hover:bg-primary hover:text-primary-foreground neo-brutalist-shadow neo-press transition-all"
               >
                 <MoreVertical className="h-5 w-5" />
                 <span className="sr-only">Más opciones</span>
@@ -190,7 +193,7 @@ export default function PlantList({
         <p className="mb-4 text-muted-foreground">Agregá la primera para empezar a registrar sus cuidados.</p>
         <Link
           href="/add-plant"
-          className="inline-block bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2 px-4 border-2 border-black neo-brutalist-shadow transition-all hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
+          className="inline-block bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2 px-4 border-2 border-black neo-brutalist-shadow transition-all neo-press"
         >
           Agregar planta
         </Link>
@@ -263,20 +266,30 @@ export default function PlantList({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <WateringFilter selected={selected} counts={counts} onToggle={toggleStatus} />
-        {visibleLocations.length > 1 && (
-          <button
-            type="button"
-            onClick={toggleAll}
-            className="flex w-fit items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black dark:focus-visible:outline-white"
+        <div className="flex items-center justify-between gap-3">
+          {visibleLocations.length > 1 && (
+            <button
+              type="button"
+              onClick={toggleAll}
+              className="flex w-fit items-center gap-1.5 touch:min-h-11 text-sm font-bold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black dark:focus-visible:outline-white"
+            >
+              {allCollapsed ? (
+                <ChevronsUpDown aria-hidden className="size-4" />
+              ) : (
+                <ChevronsDownUp aria-hidden className="size-4" />
+              )}
+              {allCollapsed ? "Desplegar todos" : "Plegar todos"}
+            </button>
+          )}
+          {/* Desde `md` este enlace está en el encabezado de la página. */}
+          <Link
+            href="/add-plant"
+            className="ml-auto flex min-h-11 items-center gap-2 border-2 border-black bg-primary px-3 text-sm font-bold text-primary-foreground neo-brutalist-shadow neo-press transition-all md:hidden"
           >
-            {allCollapsed ? (
-              <ChevronsUpDown aria-hidden className="size-4" />
-            ) : (
-              <ChevronsDownUp aria-hidden className="size-4" />
-            )}
-            {allCollapsed ? "Desplegar todos" : "Plegar todos"}
-          </button>
-        )}
+            <PlusCircle aria-hidden className="size-5" />
+            Agregar planta
+          </Link>
+        </div>
       </div>
 
       {visible.length === 0 && (
@@ -285,7 +298,7 @@ export default function PlantList({
           <button
             type="button"
             onClick={() => window.history.replaceState(null, "", window.location.pathname)}
-            className="inline-block bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2 px-4 border-2 border-black neo-brutalist-shadow transition-all hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
+            className="inline-block bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2 px-4 border-2 border-black neo-brutalist-shadow transition-all neo-press"
           >
             Ver todas
           </button>
@@ -309,7 +322,7 @@ export default function PlantList({
               <CollapsibleTrigger asChild>
                 <button
                   type="button"
-                  className="group flex w-full items-center gap-2 border-b-4 border-black pb-1 text-left text-lg font-semibold transition-colors hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black dark:hover:text-accent dark:focus-visible:outline-white"
+                  className="group flex w-full items-center gap-2 border-b-4 border-black pb-1 touch:min-h-11 text-left text-lg font-semibold transition-colors hover:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black dark:hover:text-accent dark:focus-visible:outline-white"
                 >
                   <ChevronDown
                     aria-hidden
@@ -353,7 +366,7 @@ export default function PlantList({
               da lugar sin mover nada.
             */}
             <CollapsibleContent className="-mb-2 -mr-2 overflow-hidden pb-2 pr-2 data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down motion-reduce:animate-none">
-              <div className="grid grid-cols-1 gap-4 pt-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 pt-3 md:grid-cols-2 md:gap-4">
                 {entries.map(({ plant, status }) => (
                   <PlantCard key={plant.id} plant={plant} status={status} onDelete={setPlantToDelete} />
                 ))}

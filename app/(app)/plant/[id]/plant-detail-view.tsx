@@ -11,6 +11,7 @@ import {
   Leaf,
   MoveRight,
   Flower2,
+  Pencil,
   Scissors,
   X,
   Loader2,
@@ -51,7 +52,7 @@ const CARE_ACTIVITIES = CARE_ACTIVITY_TYPES.map((type) => ({ type, icon: ICONS[t
 // a una segunda línea. `h-full` (y no `h-auto`) para que todos los botones de
 // una fila midan lo mismo, también los que van dentro del envoltorio del diálogo.
 const activityButtonClass =
-  "w-full h-full min-h-12 md:min-h-10 py-2 whitespace-normal text-left leading-tight text-black border-2 border-black justify-start hover:bg-primary/30 bg-neutral-100 dark:neutral-900 hover:text-primary-foreground neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+  "w-full h-full min-h-12 md:min-h-10 max-md:px-2.5 py-2 whitespace-normal text-left leading-tight text-black border-2 border-black justify-start hover:bg-primary/30 bg-neutral-100 dark:neutral-900 hover:text-primary-foreground neo-brutalist-shadow neo-press transition-all"
 
 type Activity = { id: string; type: CareActivityType; notes: string | null; when: string }
 
@@ -66,7 +67,7 @@ function QuickActivityButton({ plantId, activity }: { plantId: string; activity:
       className={activityButtonClass}
     >
       {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : activity.icon}
-      <span className="ml-2 min-w-0">{activity.label}</span>
+      <span className="md:ml-2 min-w-0">{activity.label}</span>
     </Button>
   )
 }
@@ -91,37 +92,38 @@ export function PlantDetailView({
   }
 
   return (
-    <main className="container mx-auto p-4 md:p-8 pt-0">
+    <main className="container mx-auto p-4 md:p-8">
       <div className="max-w-2xl mx-auto">
         <Link
           href="/"
-          className="inline-flex items-center mb-6 text-lg font-medium text-muted-foreground hover:text-foreground"
+          className="hidden md:inline-flex items-center mb-6 text-lg font-medium text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Volver a las plantas
         </Link>
 
         <div className="border-4 border-black bg-card dark:bg-card/10 mb-6 neo-brutalist-shadow">
-          <div className="p-4 flex items-center">
-            <div className="w-16 h-16 flex items-center justify-center bg-black text-white text-3xl font-bold mr-4">
+          <div className="p-4 flex items-center gap-3 md:gap-4">
+            <div className="size-12 md:size-16 shrink-0 flex items-center justify-center bg-black text-white text-2xl md:text-3xl font-bold">
               {plant.name.charAt(0).toUpperCase()}
             </div>
 
-            <div className="flex-grow">
-              <h1 className="text-2xl font-bold">{plant.name}</h1>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl max-[359px]:text-xl font-bold leading-tight [overflow-wrap:anywhere]">{plant.name}</h1>
               {plant.location && <p className="text-sm italic">{plant.location}</p>}
             </div>
 
-            <div className="flex gap-2">
+            {/* En el celular va sólo el lápiz: con el texto, el botón pisaba el nombre. */}
+            <Button
+              asChild
+              variant="outline"
+              className="shrink-0 px-0 touch:min-w-11 max-md:w-11 md:px-4 border-2 border-black hover:bg-primary/30 bg-neutral-100 dark:neutral-900 hover:text-primary-foreground neo-brutalist-shadow neo-press transition-all text-black"
+            >
               <Link href={`/plant/${plant.id}/edit`}>
-                <Button
-                  variant="outline"
-                  className="border-2 border-black hover:bg-primary/30 bg-neutral-100 dark:neutral-900 hover:text-primary-foreground neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all text-black"
-                >
-                  Editar planta
-                </Button>
+                <Pencil aria-hidden className="md:hidden" />
+                <span className="max-md:sr-only">Editar planta</span>
               </Link>
-            </div>
+            </Button>
           </div>
         </div>
 
@@ -138,7 +140,7 @@ export function PlantDetailView({
               trigger={
                 <Button variant="outline" className={activityButtonClass}>
                   {activity.icon}
-                  <span className="ml-2 min-w-0">{activity.label}</span>
+                  <span className="md:ml-2 min-w-0">{activity.label}</span>
                 </Button>
               }
             />
@@ -155,25 +157,26 @@ export function PlantDetailView({
               {activities.map((activity) => {
                 const info = CARE_ACTIVITIES.find((a) => a.type === activity.type)
                 return (
-                  <div key={activity.id} className="p-4 flex items-center justify-between group">
-                    <div className="flex items-center">
-                      {info?.icon}
-                      <div className="ml-3">
+                  <div key={activity.id} className="py-3 pl-4 pr-2 md:p-4 flex items-center gap-3 group">
+                    <span className="shrink-0">{info?.icon}</span>
+                    {/* Las notas van debajo de la fecha en el celular y al costado desde `md`. */}
+                    <div className="min-w-0 flex-1 md:flex md:items-center md:justify-between md:gap-4">
+                      <div className="shrink-0">
                         <p className="font-medium">{info?.label}</p>
                         <p className="text-sm text-muted-foreground">{activity.when}</p>
                       </div>
+                      {activity.notes && (
+                        <div className="mt-1 min-w-0 md:mt-0">
+                          <p className="text-sm font-semibold max-md:sr-only">Notas:</p>
+                          <p className="text-sm md:text-muted-foreground [overflow-wrap:anywhere]">{activity.notes}</p>
+                        </div>
+                      )}
                     </div>
-                    {activity.notes && (
-                      <div className="ml-3">
-                        <p className="text-sm font-semibold">Notas:</p>
-                        <p className="text-sm text-muted-foreground">{activity.notes}</p>
-                      </div>
-                    )}
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => setActivityToDelete(activity.id)}
-                      className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-destructive hover:text-destructive-foreground"
+                      className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100 transition-opacity hover:bg-destructive hover:text-destructive-foreground"
                     >
                       <X className="h-4 w-4" />
                       <span className="sr-only">Borrar del historial</span>
@@ -194,18 +197,18 @@ export function PlantDetailView({
               ¿Seguro que querés borrar este cuidado? No se puede deshacer.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="flex gap-2 sm:gap-0">
+          <DialogFooter>
             <Button
               variant="outline"
               onClick={() => setActivityToDelete(null)}
-              className="flex-1 sm:flex-none border-2 border-black hover:bg-neutral-300 bg-neutral-100 dark:bg-neutral-900 hover:text-primary-foreground neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+              className="border-2 border-black hover:bg-neutral-300 bg-neutral-100 dark:bg-neutral-900 hover:text-primary-foreground neo-brutalist-shadow neo-press transition-all"
             >
               Cancelar
             </Button>
             <Button
               onClick={confirmDelete}
               disabled={deleting}
-              className="flex-1 sm:flex-none border-2 border-black bg-destructive text-destructive-foreground hover:bg-destructive/90 neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+              className="border-2 border-black bg-destructive text-destructive-foreground hover:bg-destructive/90 neo-brutalist-shadow neo-press transition-all"
             >
               {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Borrar"}
             </Button>
