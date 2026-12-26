@@ -20,11 +20,13 @@ nube. Se puede instalar como app (PWA).
 bun install
 cp .env.example .env   # todo puede quedar vacío en local
 bun run db:migrate     # crea local.db
+bun run db:seed        # opcional: cuentas y plantas de prueba, con un admin
 bun dev
 ```
 
 Sin variables, la app usa `file:local.db` y los links de los emails se imprimen en la
 consola en vez de mandarse. Para registrarte, abrí el link de confirmación que aparece ahí.
+Con `db:seed` no hace falta: imprime el email y la contraseña del admin de prueba.
 
 ## Variables de entorno
 
@@ -51,6 +53,7 @@ producción. `bun run db:migrate` frena el build si un preview apunta a la base 
 | `bun run test` | Tests, contra una base SQLite temporal (nunca la de `.env`) |
 | `bun run db:generate` | Genera una migración a partir de `server/db/schema.ts` |
 | `bun run db:migrate` | Aplica las migraciones pendientes |
+| `bun run db:seed` | Carga cuentas y plantas de prueba, sólo en `local.db` |
 | `bun run db:studio` | Drizzle Studio |
 | `bun run icons` | Regenera los íconos de la PWA |
 | `bun scripts/set-role.ts <email> <admin\|user>` | Hace admin a una cuenta, o la vuelve a usuario común |
@@ -76,7 +79,7 @@ server/
   plants/         lecturas y escrituras, siempre filtradas por usuario
   backup/         exportar e importar
   admin/          lo único que lee cuentas ajenas
-scripts/          importar un backup, cambiar un rol, generar íconos
+scripts/          importar un backup, cambiar un rol, datos de prueba, generar íconos
 tests/            tests de bun
 proxy.ts          manda al login a quien no tiene sesión
 worklog/          roadmap, decisiones y bitácora del proyecto

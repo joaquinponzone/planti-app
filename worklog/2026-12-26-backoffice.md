@@ -20,6 +20,14 @@ vienen van a ser una beta cerrada: hace falta dar el acceso persona por persona.
   confirmó, cantidad de plantas activas, última visita, fecha de registro y acceso a la IA.
   Se busca por email y se filtra por Con IA o Sin IA.
 - **Script:** `bun scripts/set-role.ts <email> <admin|user>`.
+- **Datos de prueba:** `bun run db:seed` crea en `local.db` un admin, tres cuentas (con IA,
+  sin IA y sin confirmar) y plantas en los tres estados de riego. La conexión es fija a
+  `local.db` y corta si el entorno apunta a otra base, porque las contraseñas están a la
+  vista. Se puede repetir: no toca las cuentas que ya existen.
+- **Error de hidratación en dev:** el botón "Cuenta" faltaba en el HTML del servidor.
+  `AccountMenu` era un Server Component y le pasaba el botón a `PopoverTrigger asChild`;
+  Radix lo recibía como una referencia sin resolver y no dibujaba nada. Ahora es de cliente.
+  Regla: quien use `asChild` de Radix va con `"use client"`.
 
 ## Cómo se verificó
 
