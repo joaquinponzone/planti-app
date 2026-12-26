@@ -60,7 +60,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="light">
           <ThemeColorMeta />
-          <div className="min-h-screen bg-background text-foreground">
+          <div className="min-h-dvh bg-background text-foreground">
             {children}
             <Analytics />
             <Footer />

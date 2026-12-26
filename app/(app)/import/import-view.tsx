@@ -64,7 +64,7 @@ export function ImportView({ existingPlants }: { existingPlants: number }) {
         />
         <Link
           href="/"
-          className="inline-block bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2 px-4 border-2 border-black neo-brutalist-shadow transition-all hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
+          className="inline-block bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2 px-4 border-2 border-black neo-brutalist-shadow transition-all neo-press"
         >
           Ver mis plantas
         </Link>
@@ -125,7 +125,7 @@ export function ImportView({ existingPlants }: { existingPlants: number }) {
             <Button
               onClick={confirm}
               disabled={pending}
-              className="w-full h-14 bg-primary hover:bg-primary/90 text-primary-foreground text-xl font-bold border-4 border-black neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+              className="w-full h-14 bg-primary hover:bg-primary/90 text-primary-foreground text-xl font-bold border-4 border-black neo-brutalist-shadow neo-press transition-all"
             >
               {pending ? <Loader2 className="mr-2 h-6 w-6 animate-spin" /> : <Upload className="mr-2 h-6 w-6" />}
               Importar {plural(plan.plants.length, "planta", "plantas")}

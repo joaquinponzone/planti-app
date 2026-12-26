@@ -36,7 +36,7 @@ export function ConfigPopover({ warningDays, dangerDays }: Thresholds) {
         <Button
           variant="outline"
           size="icon"
-          className="border-2 border-black neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+          className="border-2 border-black neo-brutalist-shadow neo-press transition-all"
         >
           <Settings className="h-5 w-5" />
           <span className="sr-only">Configurar alertas</span>
@@ -85,6 +85,7 @@ function ThresholdsForm({ warningDays, dangerDays, onDone }: Thresholds & { onDo
             id="warningDays"
             name="warningDays"
             type="number"
+            inputMode="numeric"
             min={1}
             max={365}
             required
@@ -98,6 +99,7 @@ function ThresholdsForm({ warningDays, dangerDays, onDone }: Thresholds & { onDo
             id="dangerDays"
             name="dangerDays"
             type="number"
+            inputMode="numeric"
             min={1}
             max={365}
             required

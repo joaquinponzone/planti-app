@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 const itemClass =
-  "flex items-center text-black h-10 px-4 font-bold text-sm border-2 border-black justify-between w-full hover:bg-primary/30 bg-neutral-100 neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+  "flex items-center text-black h-10 touch:h-11 px-4 font-bold text-sm border-2 border-black justify-between w-full hover:bg-primary/30 bg-neutral-100 neo-brutalist-shadow neo-press transition-all"
 
 export function AccountMenu({ email }: { email: string }) {
   return (
@@ -16,7 +16,7 @@ export function AccountMenu({ email }: { email: string }) {
           variant="outline"
           size="icon"
           aria-label="Cuenta"
-          className="border-2 border-black neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+          className="border-2 border-black neo-brutalist-shadow neo-press transition-all"
         >
           <UserRound className="h-[1.2rem] w-[1.2rem]" />
         </Button>

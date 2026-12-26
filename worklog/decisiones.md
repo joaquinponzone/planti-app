@@ -4,6 +4,27 @@ La más nueva arriba. Una decisión revertida no se borra: se marca **reemplazad
 
 ---
 
+## D-016 · El celular se diseña para el dedo, no para un mouse chico
+
+2026-12-26
+
+**Decisión:** lo que depende de cómo se toca mira el puntero (`touch:`, o sea
+`pointer: coarse`) y no el ancho; el ancho (`md:`) decide sólo la distribución. En
+pantallas táctiles no hay estilos de `hover` y todo control mide 44 px como mínimo.
+
+**Por qué:** el `hover` quedaba pegado después de tocar, y una acción que sólo aparecía
+con hover (borrar del historial) era invisible en el celular.
+
+**Reglas:**
+- Nada se muestra sólo con hover. Si se esconde con mouse, lleva `touch:opacity-100`.
+- El gesto de hundirse es la clase `neo-press`, no clases `hover:` sueltas.
+- Un diálogo con un campo de texto va arriba en el celular: centrado queda en la zona del
+  teclado.
+
+**Descartado:** la barra de arriba fija (en Safari tapaba el principio de la página al
+navegar, y ocupa lugar para botones que casi no se usan) y una barra inferior de
+navegación (la app tiene una sola pantalla principal; ver también D-011).
+
 ## D-015 · Un backup viejo se reconoce por nombre, ubicación e historial
 
 2026-11-10

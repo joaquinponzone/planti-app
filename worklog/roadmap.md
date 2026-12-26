@@ -3,7 +3,7 @@
 Objetivo de esta etapa: **cuentas con datos en la nube, PWA instalable y avisos push** para
 saber cuándo regar.
 
-Actualizado: 2026-11-10
+Actualizado: 2026-12-26
 
 ## Estado
 
@@ -22,6 +22,7 @@ Actualizado: 2026-11-10
 | — | Filtro por estado de riego (Peligro, Aviso, Al día) | ✅ | [filtro](2026-11-10-filtro-por-estado.md) |
 | — | Ambientes plegables y "Plegar todos" | ✅ | [plegar](2026-11-10-ambientes-plegables.md) |
 | — | Importar dos veces un backup viejo ya no duplica | ✅ | [import](2026-11-10-import-sin-duplicados.md) |
+| — | UI para el celular: tamaños táctiles, encabezado, tarjetas y diálogos | ✅ (falta probar en la PWA instalada) | [ui mobile](2026-12-26-ui-mobile.md) |
 | 6 | Push: VAPID, `web-push`, cron diario, pantalla de rutinas | pendiente | — |
 | 7 | Fotos con Vercel Blob | pendiente | — |
 

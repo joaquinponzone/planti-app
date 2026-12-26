@@ -54,13 +54,15 @@ export function CareActivityDialog({
       <div className="h-full" onClick={() => setIsOpen(true)}>{trigger}</div>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="sm:max-w-[425px] bg-background border-4 neo-brutalist-shadow border-black">
+        {/* Arriba en el celular: centrado, el teclado tapaba los botones. */}
+        <DialogContent className="max-md:top-4 max-md:translate-y-0 sm:max-w-[425px] bg-background border-4 neo-brutalist-shadow border-black">
           <DialogHeader>
             <DialogTitle>{CARE_ACTIVITY_LABELS[activityType]}</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 pb-2 md:py-4">
             {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
             <Textarea
+              aria-label="Notas"
               placeholder={placeholder}
               value={notes}
               maxLength={2000}
