@@ -61,7 +61,7 @@ producción. `bun run db:migrate` frena el build si un preview apunta a la base 
 En Vercel, el build corre `db:migrate` antes de `next build` (ver `vercel.json`). Contra
 producción se usan siempre migraciones, nunca `drizzle-kit push`.
 
-CI (GitHub Actions) corre lint, typecheck y tests en cada PR y en cada push a `main`.
+CI (GitHub Actions) corre lint, typecheck, tests y build en cada PR y en cada push a `main`.
 
 ## Estructura
 

@@ -4,6 +4,50 @@ La más nueva arriba. Una decisión revertida no se borra: se marca **reemplazad
 
 ---
 
+## D-024 · Las archivadas se ven y se restauran, pero la app no archiva
+
+2026-12-26
+
+**Decisión:** las plantas archivadas, que sólo llegan en un backup, aparecen plegadas al final de
+la lista con un botón para restaurarlas.
+
+**Por qué:** se importaban y se contaban como agregadas, pero ninguna pantalla las mostraba.
+
+**Descartado:** importarlas como activas (llenaría la lista de plantas que alguien sacó a
+propósito) y sumar un botón para archivar (es una función nueva, nadie la pidió).
+
+## D-023 · Cabeceras de seguridad fijas, con CSP sin nonce
+
+2026-12-26
+
+**Decisión:** las cabeceras van en `next.config.mjs`, iguales para todas las rutas. La CSP sólo
+permite recursos del propio sitio, con `'unsafe-inline'` para scripts y estilos.
+
+**Por qué:** un nonce por pedido obliga a renderizar todas las páginas en el momento. La app no
+muestra HTML escrito por usuarios, así que ese costo no se justifica hoy.
+
+**Reglas:**
+- Un recurso de otro dominio se suma a la CSP. Las fotos (paso 7) van a necesitar el de Vercel
+  Blob en `img-src`.
+- Sin `upgrade-insecure-requests`: rompe probar desde el celular por HTTP en la red local.
+
+## D-022 · "Salir" revoca el token, no sólo la cookie
+
+2026-12-26
+
+**Decisión:** al salir se guarda el SHA-256 del token en `revoked_sessions`, y `readSession` lo
+rechaza. La fila se borra cuando el token ya venció.
+
+**Por qué:** el JWT vale 30 días. Con sólo borrar la cookie, una copia seguía entrando.
+
+**Reglas:**
+- Salir cierra sólo ese dispositivo. Para cerrarlos todos está el cambio de contraseña
+  (`sessionVersion`).
+- Si la base falla, "Salir" muestra el error: no puede decir que cerró una sesión que sigue viva.
+
+**Descartado:** subir `sessionVersion` al salir (cerraría también los otros dispositivos) y una
+tabla con todas las sesiones (hoy no hay pantalla que la use).
+
 ## D-021 · Los formularios también avisan en el lugar
 
 2026-12-26

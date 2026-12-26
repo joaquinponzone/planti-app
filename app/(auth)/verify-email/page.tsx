@@ -1,3 +1,5 @@
+import { firstParam, type SearchParam } from "@/lib/search-params"
+
 import { VerifyEmailForm } from "./verify-email-form"
 
 /**
@@ -8,8 +10,8 @@ import { VerifyEmailForm } from "./verify-email-form"
 export default async function VerifyEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; email?: string }>
+  searchParams: Promise<{ token?: SearchParam; email?: SearchParam }>
 }) {
   const { token, email } = await searchParams
-  return <VerifyEmailForm token={token} email={email} />
+  return <VerifyEmailForm token={firstParam(token)} email={firstParam(email)} />
 }

@@ -105,6 +105,20 @@ export const authTokens = sqliteTable(
 )
 
 /**
+ * Sesiones cerradas con "Salir". El JWT sigue firmado y vigente hasta 30 días:
+ * sin esto, una copia de la cookie seguiría entrando. Se guarda el SHA-256 y no
+ * el token, y la fila se borra cuando el token ya venció solo.
+ */
+export const revokedSessions = sqliteTable(
+  "revoked_sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("revoked_sessions_expires_idx").on(t.expiresAt)],
+)
+
+/**
  * Intentos de login fallidos, para frenar fuerza bruta. Se cuentan por email
  * y por IP dentro de una ventana; las filas viejas se purgan solas al
  * registrar intentos nuevos. No tiene FK a `users` a propósito: también se

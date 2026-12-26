@@ -77,6 +77,7 @@ export function ImportView({ existingPlants }: { existingPlants: number }) {
   }
 
   const plan = loaded?.plan
+  const archived = plan?.plants.filter((p) => p.archivedAt).length ?? 0
   const activities = plan?.plants.reduce((n, p) => n + p.activities.length, 0) ?? 0
 
   return (
@@ -98,6 +99,11 @@ export function ImportView({ existingPlants }: { existingPlants: number }) {
                 ? "El archivo no tiene plantas."
                 : `Se van a agregar ${plural(plan.plants.length, "planta", "plantas")} con ${plural(activities, "cuidado", "cuidados")}.`}
             </p>
+            {archived > 0 && (
+              <p className="mt-1 text-sm">
+                {plural(archived, "está archivada", "están archivadas")}: las vas a ver en Archivadas, al final de la lista.
+              </p>
+            )}
             {plan.settings && (
               <p className="mt-1 text-sm">
                 {existingPlants === 0

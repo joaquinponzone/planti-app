@@ -23,6 +23,7 @@ import {
   type CareActivityType,
   type ScheduleType,
 } from "./care"
+import { MAX_NAME_LENGTH, MAX_NOTES_LENGTH } from "./plant-validation"
 import { z } from "./zod"
 
 export const BACKUP_APP = "planti"
@@ -32,6 +33,9 @@ export const BACKUP_VERSION = 2
 export const MAX_BACKUP_BYTES = 900 * 1024 // por debajo del límite de 1 MB de las Server Actions
 export const MAX_IMPORT_PLANTS = 1000
 export const MAX_IMPORT_ACTIVITIES = 50_000
+export const MAX_FREQUENCY_DAYS = 3650
+/** Un cuidado "en el futuro" por menos de esto es un reloj desajustado, no un dato inválido. */
+export const FUTURE_TOLERANCE_MS = 60 * 60 * 1000
 
 export type ImportedPlant = {
   /** Sólo en v2: el id de la planta en la cuenta de origen. */
@@ -61,10 +65,41 @@ export type ImportPlan = {
 
 export class BackupError extends Error {}
 
-const textOrNull = (v: string | null | undefined) => {
-  const t = v?.trim()
-  return t ? t : null
+/** Corta sin dejar un emoji por la mitad. */
+function truncate(text: string, max: number): string {
+  return text
+    .slice(0, max)
+    .replace(/[\uD800-\uDBFF]$/, "")
+    .trimEnd()
 }
+
+/**
+ * Los textos de una planta, con los topes de los formularios. Uno más largo se
+ * corta y se avisa: perder el final de una nota es mejor que perder la planta.
+ */
+function convertTexts(
+  raw: { name: string; scientificName?: string | null; location?: string | null; notes?: string | null },
+  warnings: string[],
+) {
+  const name = truncate(raw.name.trim(), MAX_NAME_LENGTH)
+  if (name !== raw.name.trim()) warnings.push(`${name}: el nombre es muy largo, quedan ${MAX_NAME_LENGTH} caracteres.`)
+  return {
+    name,
+    scientificName: optionalText(raw.scientificName, MAX_NAME_LENGTH, `${name}: el nombre científico`, warnings),
+    location: optionalText(raw.location, MAX_NAME_LENGTH, `${name}: la ubicación`, warnings),
+    notes: optionalText(raw.notes, MAX_NOTES_LENGTH, `${name}: el texto de las notas`, warnings),
+  }
+}
+
+function optionalText(value: string | null | undefined, max: number, label: string, warnings: string[]): string | null {
+  const text = value?.trim()
+  if (!text) return null
+  if (text.length <= max) return text
+  warnings.push(`${label} es muy largo, quedan ${max} caracteres.`)
+  return truncate(text, max)
+}
+
+const isFuture = (date: Date, now: Date) => date.getTime() > now.getTime() + FUTURE_TOLERANCE_MS
 
 function parseDate(value: unknown): Date | null {
   if (typeof value !== "string") return null
@@ -105,7 +140,7 @@ const RawSchedule = z.object({
   enabled: z.boolean().optional(),
 })
 
-function convertActivities(name: string, raw: unknown[], warnings: string[]) {
+function convertActivities(name: string, raw: unknown[], warnings: string[], now: Date) {
   const out: ImportedPlant["activities"] = []
   for (const item of raw) {
     const a = RawActivity.safeParse(item)
@@ -114,20 +149,26 @@ function convertActivities(name: string, raw: unknown[], warnings: string[]) {
       warnings.push(`${name}: un cuidado con tipo o fecha inválidos se descarta.`)
       continue
     }
-    out.push({ type: a.data.type, performedAt: date, notes: textOrNull(a.data.notes) })
+    if (isFuture(date, now)) {
+      warnings.push(`${name}: un cuidado con fecha futura se descarta.`)
+      continue
+    }
+    const notes = optionalText(a.data.notes, MAX_NOTES_LENGTH, `${name}: el texto de un cuidado`, warnings)
+    out.push({ type: a.data.type, performedAt: date, notes })
   }
   return out
 }
 
 /** Una rutina por tipo (la base lo exige). Si había varias, queda la del cuidado más reciente. */
-function convertSchedules(name: string, raw: unknown[], warnings: string[]) {
+function convertSchedules(name: string, raw: unknown[], warnings: string[], now: Date) {
   const byType = new Map<ScheduleType, ImportedPlant["schedules"][number]>()
   for (const item of raw) {
     const s = RawSchedule.safeParse(item)
     const last = s.success ? parseDate(s.data.lastPerformedAt ?? s.data.lastPerformed) : null
     const next = s.success ? parseDate(s.data.nextDueAt ?? s.data.nextDue) : null
     const frequency = s.success ? Math.round(s.data.frequencyDays ?? s.data.frequency ?? 0) : 0
-    if (!s.success || !last || !next || !isScheduleType(s.data.type) || frequency < 1) {
+    const validFrequency = frequency >= 1 && frequency <= MAX_FREQUENCY_DAYS
+    if (!s.success || !last || !next || !isScheduleType(s.data.type) || !validFrequency || isFuture(last, now)) {
       warnings.push(`${name}: una rutina con datos inválidos se descarta.`)
       continue
     }
@@ -179,13 +220,14 @@ function planLegacy(raw: unknown, now: Date): ImportPlan {
       return
     }
     const p = parsed.data
-    const name = p.name.trim()
-    const activities = convertActivities(name, p.careLog ?? [], warnings)
+    const texts = convertTexts(p, warnings)
+    const { name } = texts
+    const activities = convertActivities(name, p.careLog ?? [], warnings, now)
 
     // `lastWatered` existía en el tipo viejo pero la app nunca lo escribía. Si
     // aparece y no hay un riego con esa fecha, pasa a ser uno.
     const lastWatered = parseDate(p.lastWatered)
-    if (lastWatered && !activities.some((a) => a.type === "watered" && a.performedAt.getTime() === lastWatered.getTime())) {
+    if (lastWatered && !isFuture(lastWatered, now) && !activities.some((a) => a.type === "watered" && a.performedAt.getTime() === lastWatered.getTime())) {
       activities.push({ type: "watered", performedAt: lastWatered, notes: null })
     }
 
@@ -194,13 +236,10 @@ function planLegacy(raw: unknown, now: Date): ImportPlan {
 
     plants.push({
       sourceId: null,
-      name,
-      scientificName: textOrNull(p.scientificName),
-      location: textOrNull(p.location),
-      notes: textOrNull(p.notes),
+      ...texts,
       archivedAt: p.archived ? now : null,
       activities,
-      schedules: convertSchedules(name, p.schedules ?? [], warnings),
+      schedules: convertSchedules(name, p.schedules ?? [], warnings, now),
     })
   })
 
@@ -229,7 +268,7 @@ const V2Backup = z.object({
   plants: z.array(z.unknown()),
 })
 
-function planV2(raw: unknown): ImportPlan {
+function planV2(raw: unknown, now: Date): ImportPlan {
   const backup = V2Backup.parse(raw)
   const warnings: string[] = []
   const plants: ImportedPlant[] = []
@@ -242,21 +281,18 @@ function planV2(raw: unknown): ImportPlan {
       return
     }
     const p = parsed.data
-    const name = p.name.trim()
     if (seen.has(p.id)) {
-      warnings.push(`${name}: aparece dos veces en el archivo, se importa una.`)
+      warnings.push(`${truncate(p.name.trim(), MAX_NAME_LENGTH)}: aparece dos veces en el archivo, se importa una.`)
       return
     }
     seen.add(p.id)
+    const texts = convertTexts(p, warnings)
     plants.push({
       sourceId: p.id,
-      name,
-      scientificName: textOrNull(p.scientificName),
-      location: textOrNull(p.location),
-      notes: textOrNull(p.notes),
+      ...texts,
       archivedAt: parseDate(p.archivedAt),
-      activities: convertActivities(name, p.activities, warnings),
-      schedules: convertSchedules(name, p.schedules, warnings),
+      activities: convertActivities(texts.name, p.activities, warnings, now),
+      schedules: convertSchedules(texts.name, p.schedules, warnings, now),
     })
   })
 
@@ -282,7 +318,7 @@ export function planImport(raw: unknown, now = new Date()): ImportPlan {
   const looksV2 = isObject && (raw as Record<string, unknown>).app === BACKUP_APP
   const plan = (() => {
     try {
-      return looksV2 ? planV2(raw) : planLegacy(raw, now)
+      return looksV2 ? planV2(raw, now) : planLegacy(raw, now)
     } catch {
       throw new BackupError(
         looksV2

@@ -28,6 +28,7 @@ Actualizado: 2026-12-26
 | — | La contraseña se elige al confirmar el email (cierra un acceso a cuentas ajenas) | ✅ | [contraseña](2026-12-26-contrasena-al-confirmar.md) |
 | — | Arreglos de la auditoría: redirect, Analytics, tope de emails, errores sin conexión | ✅ | [auditoría](2026-12-26-arreglos-de-la-auditoria.md) |
 | — | Formularios, importación y `/admin` avisan en el lugar sin conexión | ✅ | [sin conexión](2026-12-26-formularios-sin-conexion.md) |
+| — | Menores de la auditoría: importación, archivadas, "Salir", cabeceras, dependencias y CI | ✅ (falta mirarlo en Vercel) | [menores](2026-12-26-menores-de-la-auditoria.md) |
 | 6 | Push: VAPID, `web-push`, cron diario, pantalla de rutinas | pendiente | — |
 | 7 | Fotos con Vercel Blob | pendiente | — |
 | 8 | IA en beta cerrada: primera función, registro de consumo y tope por usuario | pendiente | — |

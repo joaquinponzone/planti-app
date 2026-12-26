@@ -161,7 +161,7 @@ function PlantCard({
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="cursor-pointer text-destructive hover:text-destructive-foreground hover:bg-destructive"
+                className="cursor-pointer text-red-700 dark:text-red-300 hover:text-destructive-foreground hover:bg-destructive"
                 onSelect={() => onDelete(plant.id)}
               >
                 <Trash2 className="h-4 w-4 mr-2" />

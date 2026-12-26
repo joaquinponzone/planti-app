@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Planti",
     short_name: "Planti",
     description:
-      "Anotá cuándo regaste, fertilizaste o trasplantaste tus plantas, y mirá cuáles hace mucho que no riegás.",
+      "Anotá cuándo regaste, fertilizaste o trasplantaste tus plantas, y mirá cuáles hace mucho que no regás.",
     lang: "es-AR",
     start_url: "/",
     scope: "/",

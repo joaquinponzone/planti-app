@@ -6,8 +6,8 @@ import { verifySessionToken } from "@/server/auth/jwt"
 
 /**
  * Primera barrera: quien no tiene una sesión firmada va al login. Sólo valida
- * la firma y el vencimiento (no consulta la base); la revocación por
- * `sessionVersion` la chequea `requireUser()` en `lib/dal.ts`.
+ * la firma y el vencimiento (no consulta la base); si la sesión se revocó
+ * (`sessionVersion` o "Salir") lo chequea `requireUser()` en `lib/dal.ts`.
  *
  * Guarda el destino en `from` para volver ahí después de entrar.
  */
