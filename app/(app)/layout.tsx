@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="ml-auto flex gap-2">
             <ConfigPopover warningDays={user.warningDays} dangerDays={user.dangerDays} />
             <ThemeToggle />
-            <AccountMenu email={user.email} />
+            <AccountMenu email={user.email} isAdmin={user.role === "admin"} />
           </div>
         </div>
       </header>

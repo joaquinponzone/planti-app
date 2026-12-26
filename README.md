@@ -53,6 +53,7 @@ producción. `bun run db:migrate` frena el build si un preview apunta a la base 
 | `bun run db:migrate` | Aplica las migraciones pendientes |
 | `bun run db:studio` | Drizzle Studio |
 | `bun run icons` | Regenera los íconos de la PWA |
+| `bun scripts/set-role.ts <email> <admin\|user>` | Hace admin a una cuenta, o la vuelve a usuario común |
 
 En Vercel, el build corre `db:migrate` antes de `next build` (ver `vercel.json`). Contra
 producción se usan siempre migraciones, nunca `drizzle-kit push`.
@@ -64,6 +65,7 @@ CI (GitHub Actions) corre lint, typecheck y tests en cada PR y en cada push a `m
 ```
 app/
   (app)/          pantallas con sesión: plantas, detalle, editar, importar
+    admin/        backoffice: usuarios y acceso a la IA, sólo para admins
   (auth)/         login, registro, confirmar email, recuperar contraseña
   api/export/     descarga del backup de la cuenta
 components/       UI (componentes de shadcn en components/ui)
@@ -73,7 +75,8 @@ server/
   db/             esquema, conexión y migraciones
   plants/         lecturas y escrituras, siempre filtradas por usuario
   backup/         exportar e importar
-scripts/          importar un backup desde la terminal, generar íconos
+  admin/          lo único que lee cuentas ajenas
+scripts/          importar un backup, cambiar un rol, generar íconos
 tests/            tests de bun
 proxy.ts          manda al login a quien no tiene sesión
 worklog/          roadmap, decisiones y bitácora del proyecto

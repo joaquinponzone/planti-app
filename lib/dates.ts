@@ -30,6 +30,11 @@ export function formatDaysAgo(days: number): string {
   return rtf.format(-days, "day")
 }
 
+/** "23 de feb de 2026" */
+export function formatDate(date: Date, timeZone: string): string {
+  return date.toLocaleDateString(LOCALE, { timeZone, year: "numeric", month: "short", day: "numeric" })
+}
+
 /** "23 de feb de 2026, 12:28 p. m." */
 export function formatDateTime(date: Date, timeZone: string): string {
   return date.toLocaleString(LOCALE, {

@@ -7,6 +7,7 @@ import {
   DEFAULT_WARNING_DAYS,
   SCHEDULE_TYPES,
 } from "../../lib/care"
+import { USER_ROLES } from "../../lib/user-role"
 
 /*
  * Convenciones:
@@ -47,6 +48,18 @@ export const users = sqliteTable("users", {
   emailVerifiedAt: integer("email_verified_at", { mode: "timestamp_ms" }),
   /** Viaja como `sv` en el JWT. Incrementarlo revoca todas las sesiones y los avisos push. */
   sessionVersion: integer("session_version").notNull().default(1),
+
+  /**
+   * Sólo se cambia con `scripts/set-role.ts`: ninguna pantalla ni acción lo
+   * escribe. Sin CHECK a propósito: en SQLite, agregarle uno a una tabla que ya
+   * existe obliga a recrearla, y de `users` cuelga todo lo demás.
+   */
+  role: text("role", { enum: USER_ROLES }).notNull().default("user"),
+  /**
+   * null = sin acceso a las funciones de IA. Lo da y lo quita un admin desde
+   * `/admin`. Una fecha en vez de un booleano: dice además desde cuándo.
+   */
+  aiAccessAt: integer("ai_access_at", { mode: "timestamp_ms" }),
 
   // Preferencias. Son pocas y siempre se leen junto con el usuario: una tabla
   // aparte sólo agregaría un join.
