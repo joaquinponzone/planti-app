@@ -4,6 +4,126 @@ La más nueva arriba. Una decisión revertida no se borra: se marca **reemplazad
 
 ---
 
+## D-024 · Las archivadas se ven y se restauran, pero la app no archiva
+
+2026-12-26
+
+**Decisión:** las plantas archivadas, que sólo llegan en un backup, aparecen plegadas al final de
+la lista con un botón para restaurarlas.
+
+**Por qué:** se importaban y se contaban como agregadas, pero ninguna pantalla las mostraba.
+
+**Descartado:** importarlas como activas (llenaría la lista de plantas que alguien sacó a
+propósito) y sumar un botón para archivar (es una función nueva, nadie la pidió).
+
+## D-023 · Cabeceras de seguridad fijas, con CSP sin nonce
+
+2026-12-26
+
+**Decisión:** las cabeceras van en `next.config.mjs`, iguales para todas las rutas. La CSP sólo
+permite recursos del propio sitio, con `'unsafe-inline'` para scripts y estilos.
+
+**Por qué:** un nonce por pedido obliga a renderizar todas las páginas en el momento. La app no
+muestra HTML escrito por usuarios, así que ese costo no se justifica hoy.
+
+**Reglas:**
+- Un recurso de otro dominio se suma a la CSP. Las fotos (paso 7) van a necesitar el de Vercel
+  Blob en `img-src`.
+- Sin `upgrade-insecure-requests`: rompe probar desde el celular por HTTP en la red local.
+
+## D-022 · "Salir" revoca el token, no sólo la cookie
+
+2026-12-26
+
+**Decisión:** al salir se guarda el SHA-256 del token en `revoked_sessions`, y `readSession` lo
+rechaza. La fila se borra cuando el token ya venció.
+
+**Por qué:** el JWT vale 30 días. Con sólo borrar la cookie, una copia seguía entrando.
+
+**Reglas:**
+- Salir cierra sólo ese dispositivo. Para cerrarlos todos está el cambio de contraseña
+  (`sessionVersion`).
+- Si la base falla, "Salir" muestra el error: no puede decir que cerró una sesión que sigue viva.
+
+**Descartado:** subir `sessionVersion` al salir (cerraría también los otros dispositivos) y una
+tabla con todas las sesiones (hoy no hay pantalla que la use).
+
+## D-021 · Los formularios también avisan en el lugar
+
+2026-12-26
+
+**Decisión:** extiende D-020 a todo `<form action>`. `useFormAction` convierte una falla de red
+en el `error` del formulario y conserva lo enviado. Lo que no es un formulario ni un botón
+simple usa `settleAction`, que devuelve el resultado entero.
+
+**Por qué:** perder la pantalla con un formulario lleno es peor que con un botón.
+
+**Reglas:**
+- Ningún componente usa `useActionState` directo, tampoco los formularios sin campos (amplía
+  D-012, que lo pedía sólo donde se escribe).
+- Las contraseñas se vuelven a escribir: no se conservan (D-012).
+
+## D-020 · Un botón que falla avisa en el lugar
+
+2026-12-26
+
+**Decisión:** toda Server Action que se llama desde un botón pasa por `runAction`
+(`lib/run-action.ts`), que devuelve el mensaje de error en vez de tirar. El mensaje se muestra
+al lado de lo que se tocó.
+
+**Por qué:** en una transición, un error de red llega a `error.tsx` y reemplaza toda la
+pantalla. En una PWA que se usa caminando por la casa, quedarse sin señal es normal.
+
+**Reglas:**
+- Un diálogo que falla queda abierto, con lo que se escribió.
+- `runAction` deja pasar los `redirect()` y `notFound()` de Next: una sesión vencida va al
+  login.
+
+**Descartado:** `experimental.useOffline` de Next (es experimental, deja el botón cargando sin
+decir por qué y no cubre los errores del servidor).
+
+## D-019 · Tope de emails por IP, además del de cada cuenta
+
+2026-12-26
+
+**Decisión:** 10 pedidos por hora y por IP, sumando registro, reenvío y recuperar contraseña.
+
+**Por qué:** el tope por cuenta no frena a quien usa un email distinto cada vez. Así cualquiera
+podía mandarle correo de Planti a desconocidos y agotar el cupo de Resend.
+
+**Reglas:**
+- Cuenta igual exista o no la cuenta: si no, el tope diría qué emails están registrados.
+- Un pedido rechazado no cuenta, así que insistir no alarga la espera.
+- Se guarda la IP sin el email, y las filas de más de una hora se borran con el pedido
+  siguiente.
+
+**Límite conocido:** quien use muchas IPs lo esquiva, y una conexión compartida por mucha gente
+puede llegar al tope. Si pasa, revisar el número o sumar un captcha.
+
+**Descartado:** un tope global por día (cualquiera podría bloquearle el registro a todos).
+
+## D-018 · La contraseña se elige al confirmar el email, no al registrarse
+
+2026-12-26
+
+**Decisión:** el registro pide sólo el email. La contraseña se elige en la pantalla que abre
+el enlace, y guardarla confirma la cuenta. Hasta ese momento la cuenta no tiene contraseña.
+
+**Por qué:** registrarse no prueba que el email sea de uno. Con la contraseña puesta en el
+registro, quien se registraba primero con un email ajeno se quedaba con acceso a la cuenta
+cuando la dueña la confirmaba. Abrir el enlace sí prueba quién controla el buzón.
+
+**Reglas:**
+- Ninguna contraseña cargada antes de confirmar sobrevive a la confirmación.
+- Un enlace de confirmación sólo sirve para una cuenta sin confirmar. En una confirmada, la
+  contraseña la cambia el reset, que además cierra las sesiones.
+- El registro responde y tarda lo mismo exista o no la cuenta (D-003).
+
+**Costo:** la contraseña se elige en el dispositivo donde se abre el email.
+
+**Descartado:** pisar la contraseña en cada registro y guardar una con cada enlace. En los dos
+gana quien se registra último, que puede ser el atacante.
+
 ## D-017 · La IA es una beta cerrada; el registro sigue abierto
 
 2026-12-26

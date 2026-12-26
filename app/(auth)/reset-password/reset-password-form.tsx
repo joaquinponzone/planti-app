@@ -1,16 +1,16 @@
 "use client"
 
 import Link from "next/link"
-import { useActionState } from "react"
 import { KeyRound } from "lucide-react"
 
 import { AuthCard, Field, FormMessage, SubmitButton } from "@/components/auth/auth-form"
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth-validation"
+import { useFormAction } from "@/lib/use-form-action"
 
 import { resetPassword, type FormState } from "../actions"
 
 export function ResetPasswordForm({ token }: { token: string }) {
-  const [state, action] = useActionState<FormState, FormData>(resetPassword, {})
+  const [state, action] = useFormAction<FormState>(resetPassword, {})
 
   return (
     <AuthCard title="Elegí una contraseña nueva" subtitle="Se va a cerrar la sesión en todos tus dispositivos.">

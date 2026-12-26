@@ -56,6 +56,13 @@ export async function deletePlant(plantId: string): Promise<void> {
   revalidatePath("/")
 }
 
+export async function restorePlant(plantId: string): Promise<ActionState> {
+  const user = await requireUser()
+  if (typeof plantId !== "string" || !(await plants.restorePlant(user.id, plantId))) return { error: "No encontramos esa planta" }
+  revalidatePath("/")
+  return {}
+}
+
 export async function addCareActivity(input: { plantId: string; type: string; notes?: string | null }): Promise<ActionState> {
   const user = await requireUser()
   const parsed = CareActivitySchema.safeParse(input)

@@ -36,6 +36,16 @@ export async function updatePlant(userId: string, plantId: string, fields: Plant
   return rows.length > 0
 }
 
+/** Devuelve una planta archivada a la lista, con su historial. */
+export async function restorePlant(userId: string, plantId: string): Promise<boolean> {
+  const rows = await db
+    .update(plants)
+    .set({ archivedAt: null })
+    .where(and(eq(plants.id, plantId), eq(plants.userId, userId)))
+    .returning({ id: plants.id })
+  return rows.length > 0
+}
+
 /** Borra la planta; sus cuidados, rutinas y fotos caen en cascada. */
 export async function deletePlant(userId: string, plantId: string): Promise<boolean> {
   const rows = await db

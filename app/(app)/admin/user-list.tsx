@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { runAction } from "@/lib/run-action"
 import { cn } from "@/lib/utils"
 
 import { setAiAccess } from "./actions"
@@ -30,14 +31,13 @@ const tagClass = "whitespace-nowrap border-2 border-black px-1.5 py-0.5 text-xs 
 
 function UserItem({ user }: { user: UserRow }) {
   const [pending, start] = useTransition()
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState<string | null>(null)
   const hasAccess = user.aiAccessSince !== null
 
-  const toggle = () =>
-    start(async () => {
-      const result = await setAiAccess({ userId: user.id, granted: !hasAccess })
-      setError(result.error)
-    })
+  const toggle = () => {
+    setError(null)
+    start(async () => setError(await runAction(() => setAiAccess({ userId: user.id, granted: !hasAccess }))))
+  }
 
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">

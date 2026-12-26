@@ -28,6 +28,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { CARE_ACTIVITY_LABELS, CARE_ACTIVITY_TYPES, type CareActivityType } from "@/lib/care"
+import { runAction } from "@/lib/run-action"
 
 import { addCareActivity, removeCareActivity } from "../../actions"
 
@@ -56,12 +57,26 @@ const activityButtonClass =
 
 type Activity = { id: string; type: CareActivityType; notes: string | null; when: string }
 
-/** Botón de un cuidado sin notas: se registra con un clic. */
-function QuickActivityButton({ plantId, activity }: { plantId: string; activity: (typeof CARE_ACTIVITIES)[number] }) {
+/** Botón de un cuidado sin notas: se registra con un clic. El error lo muestra la pantalla, debajo de la grilla. */
+function QuickActivityButton({
+  plantId,
+  activity,
+  onError,
+}: {
+  plantId: string
+  activity: (typeof CARE_ACTIVITIES)[number]
+  onError: (error: string | null) => void
+}) {
   const [pending, start] = useTransition()
+
+  function register() {
+    onError(null)
+    start(async () => onError(await runAction(() => addCareActivity({ plantId, type: activity.type }))))
+  }
+
   return (
     <Button
-      onClick={() => start(async () => void (await addCareActivity({ plantId, type: activity.type })))}
+      onClick={register}
       disabled={pending}
       variant="outline"
       className={activityButtonClass}
@@ -81,13 +96,22 @@ export function PlantDetailView({
 }) {
   const [activityToDelete, setActivityToDelete] = useState<string | null>(null)
   const [deleting, startDeleting] = useTransition()
+  const [quickError, setQuickError] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  const closeDeleteDialog = () => {
+    setActivityToDelete(null)
+    setDeleteError(null)
+  }
 
   const confirmDelete = () => {
     const id = activityToDelete
     if (!id) return
+    setDeleteError(null)
     startDeleting(async () => {
-      await removeCareActivity(plant.id, id)
-      setActivityToDelete(null)
+      const error = await runAction(() => removeCareActivity(plant.id, id))
+      if (error) setDeleteError(error)
+      else closeDeleteDialog()
     })
   }
 
@@ -130,7 +154,7 @@ export function PlantDetailView({
         <h2 className="mb-2 text-lg font-bold">Registrar un cuidado</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pb-4">
           {CARE_ACTIVITIES.filter((a) => !ACTIVITIES_WITH_NOTES.includes(a.type)).map((activity) => (
-            <QuickActivityButton key={activity.type} plantId={plant.id} activity={activity} />
+            <QuickActivityButton key={activity.type} plantId={plant.id} activity={activity} onError={setQuickError} />
           ))}
           {CARE_ACTIVITIES.filter((a) => ACTIVITIES_WITH_NOTES.includes(a.type)).map((activity) => (
             <CareActivityDialog
@@ -146,6 +170,11 @@ export function PlantDetailView({
             />
           ))}
         </div>
+        {quickError && (
+          <p role="alert" className="pb-4 text-sm font-bold text-red-700 dark:text-red-300">
+            {quickError}
+          </p>
+        )}
 
         <div className="border-4 border-black bg-card/20 neo-brutalist-shadow">
           <h2 className="p-4 text-xl font-bold border-b-2 border-black bg-primary text-primary-foreground">Historial de cuidados</h2>
@@ -189,7 +218,7 @@ export function PlantDetailView({
         </div>
       </div>
 
-      <Dialog open={!!activityToDelete} onOpenChange={(open) => !open && setActivityToDelete(null)}>
+      <Dialog open={!!activityToDelete} onOpenChange={(open) => !open && closeDeleteDialog()}>
         <DialogContent className="border-4 border-black dark:border-white bg-background neo-brutalist-shadow sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold">Borrar del historial</DialogTitle>
@@ -197,10 +226,15 @@ export function PlantDetailView({
               ¿Seguro que querés borrar este cuidado? No se puede deshacer.
             </DialogDescription>
           </DialogHeader>
+          {deleteError && (
+            <p role="alert" className="text-sm font-bold text-red-700 dark:text-red-300">
+              {deleteError}
+            </p>
+          )}
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setActivityToDelete(null)}
+              onClick={closeDeleteDialog}
               className="border-2 border-black hover:bg-neutral-300 bg-neutral-100 dark:bg-neutral-900 hover:text-primary-foreground neo-brutalist-shadow neo-press transition-all"
             >
               Cancelar

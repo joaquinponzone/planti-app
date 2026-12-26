@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import { useActionState } from "react"
 import { LogIn } from "lucide-react"
 
 import { AuthCard, Field, FormMessage, SubmitButton } from "@/components/auth/auth-form"
@@ -11,7 +10,7 @@ import { login, resendVerification, type FormState } from "../actions"
 
 export function LoginForm({ from, justReset }: { from: string; justReset: boolean }) {
   const [state, action, values] = useFormAction<FormState>(login, {}, ["email"])
-  const [resendState, resendAction] = useActionState<FormState, FormData>(resendVerification, {})
+  const [resendState, resendAction] = useFormAction<FormState>(resendVerification, {})
 
   return (
     <AuthCard title="Entrar">

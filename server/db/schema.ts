@@ -43,6 +43,7 @@ export const users = sqliteTable("users", {
   id: id(),
   /** Siempre normalizado (trim + minúsculas) antes de escribir o buscar. */
   email: text("email").notNull().unique(),
+  /** Vacío (`NO_PASSWORD`) hasta que el dueño confirma el email y elige una. */
   passwordHash: text("password_hash").notNull(),
   /** null mientras la cuenta espera que el dueño confirme el email. */
   emailVerifiedAt: integer("email_verified_at", { mode: "timestamp_ms" }),
@@ -104,6 +105,20 @@ export const authTokens = sqliteTable(
 )
 
 /**
+ * Sesiones cerradas con "Salir". El JWT sigue firmado y vigente hasta 30 días:
+ * sin esto, una copia de la cookie seguiría entrando. Se guarda el SHA-256 y no
+ * el token, y la fila se borra cuando el token ya venció solo.
+ */
+export const revokedSessions = sqliteTable(
+  "revoked_sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("revoked_sessions_expires_idx").on(t.expiresAt)],
+)
+
+/**
  * Intentos de login fallidos, para frenar fuerza bruta. Se cuentan por email
  * y por IP dentro de una ventana; las filas viejas se purgan solas al
  * registrar intentos nuevos. No tiene FK a `users` a propósito: también se
@@ -120,6 +135,24 @@ export const loginAttempts = sqliteTable(
   (t) => [
     index("login_attempts_email_idx").on(t.email, t.createdAt),
     index("login_attempts_ip_idx").on(t.ip, t.createdAt),
+  ],
+)
+
+/**
+ * Pedidos que terminan en un email (registrarse, reenviar la confirmación,
+ * recuperar la contraseña), para ponerles un tope por IP. Una fila dura lo que
+ * la ventana del límite. No guarda el email: para contar no hace falta.
+ */
+export const emailRequests = sqliteTable(
+  "email_requests",
+  {
+    id: id(),
+    ip: text("ip").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("email_requests_ip_idx").on(t.ip, t.createdAt),
+    index("email_requests_created_idx").on(t.createdAt),
   ],
 )
 

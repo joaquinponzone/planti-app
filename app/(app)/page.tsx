@@ -2,11 +2,12 @@ import { cookies } from "next/headers"
 import Link from "next/link"
 import { PlusCircle } from "lucide-react"
 
+import { ArchivedPlants } from "@/components/archived-plants"
 import PlantList, { type PlantCardData } from "@/components/plant-list"
 import { COLLAPSED_LOCATIONS_COOKIE, parseCollapsedLocations } from "@/lib/collapsed-locations"
 import { requireUser } from "@/lib/dal"
 import { daysAgo } from "@/lib/dates"
-import { listPlants } from "@/server/plants/queries"
+import { listArchivedPlants, listPlants } from "@/server/plants/queries"
 
 export default async function Home() {
   const user = await requireUser()
@@ -15,7 +16,8 @@ export default async function Home() {
   // Los días se calculan acá, una sola vez, y viajan como número: si los
   // calculara el componente, el render del servidor y la hidratación podrían
   // caer a ambos lados de la medianoche y no coincidir.
-  const plants: PlantCardData[] = (await listPlants(user.id)).map((p) => ({
+  const [active, archived] = await Promise.all([listPlants(user.id), listArchivedPlants(user.id)])
+  const plants: PlantCardData[] = active.map((p) => ({
     id: p.id,
     name: p.name,
     location: p.location,
@@ -51,6 +53,7 @@ export default async function Home() {
           thresholds={{ warningDays: user.warningDays, dangerDays: user.dangerDays }}
           initialCollapsed={collapsedLocations}
         />
+        {archived.length > 0 && <ArchivedPlants plants={archived} />}
       </div>
     </main>
   )
