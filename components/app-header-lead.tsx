@@ -28,7 +28,7 @@ export function AppHeaderLead() {
   }
 
   return (
-    <Link href={backHref(pathname)} className="-ml-1 inline-flex min-h-11 items-center pl-1 pr-3 text-lg font-bold md:hidden">
+    <Link href={backHref(pathname)} className="-ml-1 inline-flex min-h-11 items-center pl-1 text-lg font-bold md:hidden">
       <ArrowLeft aria-hidden className="mr-2 size-5" />
       Volver
     </Link>

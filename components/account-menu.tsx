@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Download, LogOut, Upload, UserRound, UsersRound } from "lucide-react"
+import { Download, LogOut, Upload, UserRound } from "lucide-react"
 
 import { logout, type FormState } from "@/app/(auth)/actions"
 import { Button } from "@/components/ui/button"
@@ -37,7 +37,7 @@ function LogoutForm() {
  * botón ya armado. Desde un Server Component le llega como una referencia sin
  * resolver, Radix no la reconoce y en dev el servidor manda el HTML sin el botón.
  */
-export function AccountMenu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
+export function AccountMenu({ email }: { email: string }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -61,12 +61,6 @@ export function AccountMenu({ email, isAdmin }: { email: string; isAdmin: boolea
           <Link href="/import" className={itemClass}>
             Importar un backup <Upload className="h-4 w-4" />
           </Link>
-          {/* Sólo esconde el enlace: quien protege la página es `requireAdmin()`. */}
-          {isAdmin && (
-            <Link href="/admin" className={itemClass}>
-              Administrar usuarios <UsersRound className="h-4 w-4" />
-            </Link>
-          )}
           <LogoutForm />
         </div>
       </PopoverContent>
