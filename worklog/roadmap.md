@@ -25,6 +25,7 @@ Actualizado: 2026-12-26
 | — | UI para el celular: tamaños táctiles, encabezado, tarjetas y diálogos | ✅ (falta probar en la PWA instalada) | [ui mobile](2026-12-26-ui-mobile-imprv/2026-12-26-ui-mobile.md) |
 | — | Next 16.4.6 por avisos de seguridad | ✅ | [next 16.4.6](2026-12-26-next-16-4-6.md) |
 | — | Backoffice: usuarios y acceso a la IA por persona | ✅ (falta marcar el admin en producción) | [backoffice](2026-12-26-backoffice.md) |
+| — | La contraseña se elige al confirmar el email (cierra un acceso a cuentas ajenas) | ✅ | [contraseña](2026-12-26-contrasena-al-confirmar.md) |
 | 6 | Push: VAPID, `web-push`, cron diario, pantalla de rutinas | pendiente | — |
 | 7 | Fotos con Vercel Blob | pendiente | — |
 | 8 | IA en beta cerrada: primera función, registro de consumo y tope por usuario | pendiente | — |
@@ -40,7 +41,9 @@ Antes de mergear a `main`:
    Resend. Sin `TURSO_DATABASE_URL` en Preview, el build de cualquier branch falla.
 3. **Vercel, scope Development:** vacío. `vercel env pull` lo bajaría a tu `.env`.
 4. **Resend:** dominio verificado. Sin eso solo te llegan los emails a vos y nadie más puede
-   confirmar su cuenta. Salida de emergencia: `update users set email_verified_at = …`.
+   confirmar su cuenta. Salida de emergencia: cargar en `users` tanto `email_verified_at`
+   como `password_hash` (bcrypt). Sólo la fecha no alcanza: hasta confirmar, la cuenta no
+   tiene contraseña (D-018).
 5. ~~Pasada por el navegador~~ hecha en local ([entrada](2026-11-10-pasada-navegador.md)).
    Falta la misma pasada en el deploy de producción, con Turso y Resend reales.
 6. Confirmar que las funciones de Vercel corren en `iad1`, la misma zona que Turso

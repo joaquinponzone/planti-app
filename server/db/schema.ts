@@ -43,6 +43,7 @@ export const users = sqliteTable("users", {
   id: id(),
   /** Siempre normalizado (trim + minúsculas) antes de escribir o buscar. */
   email: text("email").notNull().unique(),
+  /** Vacío (`NO_PASSWORD`) hasta que el dueño confirma el email y elige una. */
   passwordHash: text("password_hash").notNull(),
   /** null mientras la cuenta espera que el dueño confirme el email. */
   emailVerifiedAt: integer("email_verified_at", { mode: "timestamp_ms" }),

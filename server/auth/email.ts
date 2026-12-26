@@ -3,7 +3,7 @@ import "server-only"
 import { Resend } from "resend"
 
 export type AuthEmailKind =
-  /** Confirmar el email después de registrarse. */
+  /** Elegir la contraseña y confirmar el email después de registrarse. */
   | "verify_email"
   /** Recuperar la contraseña. */
   | "reset_password"
@@ -42,9 +42,9 @@ const COPY: Record<AuthEmailKind, { path: string; subject: string; heading: stri
     // ( ): si el título no entra en una línea, el emoji baja junto con
     // "Planti" en vez de quedar solo en el renglón de abajo.
     heading: "Te damos la bienvenida a Planti 🪴",
-    body: "Confirmá tu email para empezar a cuidar tus plantas.",
-    cta: "Confirmar mi email",
-    expiry: "El enlace vence en 24 horas.",
+    body: "Elegí tu contraseña para confirmar tu email y empezar a cuidar tus plantas.",
+    cta: "Elegir mi contraseña",
+    expiry: "El enlace vence en 24 horas. Si no te registraste, ignorá este email.",
   },
   reset_password: {
     path: "/reset-password",

@@ -4,6 +4,28 @@ La más nueva arriba. Una decisión revertida no se borra: se marca **reemplazad
 
 ---
 
+## D-018 · La contraseña se elige al confirmar el email, no al registrarse
+
+2026-12-26
+
+**Decisión:** el registro pide sólo el email. La contraseña se elige en la pantalla que abre
+el enlace, y guardarla confirma la cuenta. Hasta ese momento la cuenta no tiene contraseña.
+
+**Por qué:** registrarse no prueba que el email sea de uno. Con la contraseña puesta en el
+registro, quien se registraba primero con un email ajeno se quedaba con acceso a la cuenta
+cuando la dueña la confirmaba. Abrir el enlace sí prueba quién controla el buzón.
+
+**Reglas:**
+- Ninguna contraseña cargada antes de confirmar sobrevive a la confirmación.
+- Un enlace de confirmación sólo sirve para una cuenta sin confirmar. En una confirmada, la
+  contraseña la cambia el reset, que además cierra las sesiones.
+- El registro responde y tarda lo mismo exista o no la cuenta (D-003).
+
+**Costo:** la contraseña se elige en el dispositivo donde se abre el email.
+
+**Descartado:** pisar la contraseña en cada registro y guardar una con cada enlace. En los dos
+gana quien se registra último, que puede ser el atacante.
+
 ## D-017 · La IA es una beta cerrada; el registro sigue abierto
 
 2026-12-26
