@@ -1,6 +1,6 @@
 import "server-only"
 
-import { and, asc, desc, eq, isNull, sql, type AnyColumn } from "drizzle-orm"
+import { and, asc, desc, eq, isNotNull, isNull, sql, type AnyColumn } from "drizzle-orm"
 
 import { db } from "@/server/db"
 import { careActivities, plants, schedules } from "@/server/db/schema"
@@ -63,6 +63,15 @@ export async function listPlants(userId: string): Promise<PlantSummary[]> {
     lastWateredAt: r.lastWatered === null ? null : new Date(r.lastWatered),
     needsCare: r.dueSchedules > 0,
   }))
+}
+
+/** Las archivadas, que sólo llegan importando un backup. La lista principal no las trae. */
+export async function listArchivedPlants(userId: string) {
+  return db
+    .select({ id: plants.id, name: plants.name, location: plants.location })
+    .from(plants)
+    .where(and(eq(plants.userId, userId), isNotNull(plants.archivedAt)))
+    .orderBy(asc(plants.name))
 }
 
 export async function getPlant(userId: string, plantId: string) {

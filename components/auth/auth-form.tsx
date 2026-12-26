@@ -45,7 +45,7 @@ export function SubmitButton({ children }: { children: React.ReactNode }) {
     <Button
       type="submit"
       disabled={pending}
-      className="w-full h-14 bg-primary hover:bg-primary/90 text-primary-foreground text-xl font-bold border-4 border-black neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+      className="w-full h-14 bg-primary hover:bg-primary/90 text-primary-foreground text-xl font-bold border-4 border-black neo-brutalist-shadow neo-press transition-all"
     >
       {pending ? <Loader2 className="h-6 w-6 animate-spin" /> : children}
     </Button>

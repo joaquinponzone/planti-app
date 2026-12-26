@@ -45,17 +45,17 @@ export function WateringFilter({
             disabled={empty}
             onClick={() => onToggle(status)}
             className={cn(
-              "flex items-center justify-center gap-1.5 border-2 border-black py-1.5 px-2 text-sm font-bold transition-all sm:justify-start sm:gap-2 sm:pr-3 sm:text-base",
+              "flex items-center justify-center gap-1.5 border-2 border-black py-1.5 px-2 touch:min-h-11 text-sm font-bold transition-all sm:justify-start sm:gap-2 sm:pr-3 sm:text-base",
               "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black dark:focus-visible:outline-white",
               active
                 ? cn("translate-x-1 translate-y-1 shadow-none", STATUS_STYLES[status].active)
                 : "bg-white dark:bg-neutral-800 neo-brutalist-shadow",
-              !active && !empty && "hover:translate-x-1 hover:translate-y-1 hover:shadow-none",
+              !active && !empty && "neo-press",
               empty && "cursor-not-allowed opacity-40",
             )}
           >
-            <span aria-hidden className={cn("size-3.5 shrink-0 border-2 border-black sm:size-4", STATUS_STYLES[status].swatch)} />
-            {WATERING_STATUS_LABELS[status]}
+            <span aria-hidden className={cn("size-3.5 shrink-0 max-[359px]:hidden border-2 border-black sm:size-4", STATUS_STYLES[status].swatch)} />
+            <span className="whitespace-nowrap">{WATERING_STATUS_LABELS[status]}</span>
             <span className="font-mono text-xs tabular-nums sm:text-sm">{counts[status]}</span>
           </button>
         )

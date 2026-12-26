@@ -1,13 +1,42 @@
+"use client"
+
 import Link from "next/link"
 import { Download, LogOut, Upload, UserRound } from "lucide-react"
 
-import { logout } from "@/app/(auth)/actions"
+import { logout, type FormState } from "@/app/(auth)/actions"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { useFormAction } from "@/lib/use-form-action"
 
 const itemClass =
-  "flex items-center text-black h-10 px-4 font-bold text-sm border-2 border-black justify-between w-full hover:bg-primary/30 bg-neutral-100 neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+  "flex items-center text-black h-10 touch:h-11 px-4 font-bold text-sm border-2 border-black justify-between w-full hover:bg-primary/30 bg-neutral-100 neo-brutalist-shadow neo-press transition-all"
 
+function LogoutForm() {
+  // Si sale bien no vuelve: `logout` redirige al login.
+  const [state, action] = useFormAction<FormState>(async () => {
+    await logout()
+    return {}
+  }, {})
+
+  return (
+    <form action={action} className="mt-2">
+      <button type="submit" className={itemClass}>
+        Salir <LogOut className="h-4 w-4" />
+      </button>
+      {state.error && (
+        <p role="alert" className="mt-3 border-2 border-black bg-white p-2 text-sm font-bold text-red-700">
+          {state.error}
+        </p>
+      )}
+    </form>
+  )
+}
+
+/**
+ * De cliente, más allá del estado: `PopoverTrigger asChild` necesita recibir el
+ * botón ya armado. Desde un Server Component le llega como una referencia sin
+ * resolver, Radix no la reconoce y en dev el servidor manda el HTML sin el botón.
+ */
 export function AccountMenu({ email }: { email: string }) {
   return (
     <Popover>
@@ -16,7 +45,7 @@ export function AccountMenu({ email }: { email: string }) {
           variant="outline"
           size="icon"
           aria-label="Cuenta"
-          className="border-2 border-black neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+          className="border-2 border-black neo-brutalist-shadow neo-press transition-all"
         >
           <UserRound className="h-[1.2rem] w-[1.2rem]" />
         </Button>
@@ -32,11 +61,7 @@ export function AccountMenu({ email }: { email: string }) {
           <Link href="/import" className={itemClass}>
             Importar un backup <Upload className="h-4 w-4" />
           </Link>
-          <form action={logout} className="mt-2">
-            <button type="submit" className={itemClass}>
-              Salir <LogOut className="h-4 w-4" />
-            </button>
-          </form>
+          <LogoutForm />
         </div>
       </PopoverContent>
     </Popover>

@@ -3,7 +3,7 @@
 Objetivo de esta etapa: **cuentas con datos en la nube, PWA instalable y avisos push** para
 saber cuándo regar.
 
-Actualizado: 2026-11-10
+Actualizado: 2026-12-26
 
 ## Estado
 
@@ -22,8 +22,16 @@ Actualizado: 2026-11-10
 | — | Filtro por estado de riego (Peligro, Aviso, Al día) | ✅ | [filtro](2026-11-10-filtro-por-estado.md) |
 | — | Ambientes plegables y "Plegar todos" | ✅ | [plegar](2026-11-10-ambientes-plegables.md) |
 | — | Importar dos veces un backup viejo ya no duplica | ✅ | [import](2026-11-10-import-sin-duplicados.md) |
+| — | UI para el celular: tamaños táctiles, encabezado, tarjetas y diálogos | ✅ (falta probar en la PWA instalada) | [ui mobile](2026-12-26-ui-mobile-imprv/2026-12-26-ui-mobile.md) |
+| — | Next 16.4.6 por avisos de seguridad | ✅ | [next 16.4.6](2026-12-26-next-16-4-6.md) |
+| — | Backoffice: usuarios y acceso a la IA por persona | ✅ (falta marcar el admin en producción) | [backoffice](2026-12-26-backoffice.md) |
+| — | La contraseña se elige al confirmar el email (cierra un acceso a cuentas ajenas) | ✅ | [contraseña](2026-12-26-contrasena-al-confirmar.md) |
+| — | Arreglos de la auditoría: redirect, Analytics, tope de emails, errores sin conexión | ✅ | [auditoría](2026-12-26-arreglos-de-la-auditoria.md) |
+| — | Formularios, importación y `/admin` avisan en el lugar sin conexión | ✅ | [sin conexión](2026-12-26-formularios-sin-conexion.md) |
+| — | Menores de la auditoría: importación, archivadas, "Salir", cabeceras, dependencias y CI | ✅ (falta mirarlo en Vercel) | [menores](2026-12-26-menores-de-la-auditoria.md) |
 | 6 | Push: VAPID, `web-push`, cron diario, pantalla de rutinas | pendiente | — |
 | 7 | Fotos con Vercel Blob | pendiente | — |
+| 8 | IA en beta cerrada: primera función, registro de consumo y tope por usuario | pendiente | — |
 
 ## Próximo: salir a producción
 
@@ -36,7 +44,9 @@ Antes de mergear a `main`:
    Resend. Sin `TURSO_DATABASE_URL` en Preview, el build de cualquier branch falla.
 3. **Vercel, scope Development:** vacío. `vercel env pull` lo bajaría a tu `.env`.
 4. **Resend:** dominio verificado. Sin eso solo te llegan los emails a vos y nadie más puede
-   confirmar su cuenta. Salida de emergencia: `update users set email_verified_at = …`.
+   confirmar su cuenta. Salida de emergencia: cargar en `users` tanto `email_verified_at`
+   como `password_hash` (bcrypt). Sólo la fecha no alcanza: hasta confirmar, la cuenta no
+   tiene contraseña (D-018).
 5. ~~Pasada por el navegador~~ hecha en local ([entrada](2026-11-10-pasada-navegador.md)).
    Falta la misma pasada en el deploy de producción, con Turso y Resend reales.
 6. Confirmar que las funciones de Vercel corren en `iad1`, la misma zona que Turso
@@ -64,9 +74,14 @@ Después de mergear:
   en el 4a hasta tener la subida real. Ojo: `BLOB_READ_WRITE_TOKEN` (de 2025) está cargado
   en **todos** los entornos de Vercel. Antes de usarlo, separar Preview (otro store o
   ninguno); si no, lo que se sube probando un preview cae en el store de producción.
+- **8 · IA.** El acceso ya existe (`users.ai_access_at`, D-017); falta la primera función.
+  Junto con ella, no después: una tabla de consumo por usuario (función, modelo, tokens,
+  costo) y un tope mensual por cuenta. Dar acceso a mano no limita el gasto, y sin consumo
+  medido no hay con qué decidir si cobrar ni cuánto. Los pagos van después de esos datos.
 
 ## Preguntas abiertas
 
+- **Qué hace la IA primero.** Si mira fotos, depende del paso 7.
 - **Horario del recordatorio diario.** El plan Hobby de Vercel permite un cron por día, así
   que el aviso llegaría a la misma hora para todos (por ejemplo, 9 AM de Argentina).
   Respetar la hora local de cada usuario requiere el plan Pro o un cron externo. Hay que
@@ -76,6 +91,4 @@ Después de mergear:
 
 ## Limpieza menor
 
-- En dev, error de hidratación en el botón "Cuenta" (el HTML del servidor no lo trae). En
-  el build de producción sí lo trae; no se investigó la causa.
 - La zona horaria es fija (Buenos Aires) y no hay forma de cambiarla.

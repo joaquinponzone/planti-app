@@ -131,15 +131,27 @@ async function consume(tx: Pick<typeof db, "update">, rawToken: string, purpose:
   return token ?? null
 }
 
-export async function verifyEmailToken(rawToken: string): Promise<User | null> {
+/**
+ * Confirma el email y guarda la contraseña, las dos cosas o ninguna.
+ *
+ * La contraseña se elige acá y no en el registro porque registrarse no prueba
+ * nada: cualquiera puede hacerlo con un email ajeno. Si la cuenta se quedara con
+ * una contraseña puesta antes de confirmar, quien la puso entraría apenas el
+ * dueño del buzón hiciera clic. Por eso siempre pisa la que hubiera.
+ *
+ * Sólo vale para una cuenta sin confirmar: cambiar la contraseña de una ya
+ * confirmada es trabajo del reset, que además cierra las sesiones abiertas.
+ */
+export async function verifyEmailToken(rawToken: string, password: string): Promise<User | null> {
+  const passwordHash = await hashPassword(password)
   const now = new Date()
   return db.transaction(async (tx) => {
     const token = await consume(tx, rawToken, "verify_email", now)
     if (!token) return null
     const [user] = await tx
       .update(users)
-      .set({ emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, ${now.getTime()})` })
-      .where(eq(users.id, token.userId))
+      .set({ passwordHash, emailVerifiedAt: now })
+      .where(and(eq(users.id, token.userId), isNull(users.emailVerifiedAt)))
       .returning()
     return user ?? null
   })

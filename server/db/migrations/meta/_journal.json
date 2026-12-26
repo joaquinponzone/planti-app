@@ -8,6 +8,27 @@
       "when": 1794319315967,
       "tag": "0000_mysterious_daimon_hellstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798323383124,
+      "tag": "0001_roles-y-acceso-ia",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798325665042,
+      "tag": "0002_limite-de-emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798326479440,
+      "tag": "0003_sesiones-cerradas",
+      "breakpoints": true
     }
   ]
 }

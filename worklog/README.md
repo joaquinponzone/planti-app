@@ -13,7 +13,9 @@ dejó afuera a propósito y qué viene después. El código se lee solo; esto no
 
 ## Una entrada del worklog
 
-Nombre: `AAAA-MM-DD-tema-en-kebab.md`, con la fecha del día en que se terminó. Secciones:
+Nombre: `AAAA-MM-DD-tema-en-kebab.md`, con la fecha del día en que se terminó. Si lleva otros
+archivos (capturas, comparaciones, datos), va en una carpeta `AAAA-MM-DD-tema/` junto con ellos.
+Secciones:
 
 ```markdown
 # Tema

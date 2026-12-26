@@ -40,15 +40,10 @@ export const LoginSchema = z.object({
   password: z.string().min(1, "Escribí tu contraseña"),
 })
 
-export const RegisterSchema = z.object({ email, password: newPassword })
-
 export const EmailSchema = z.object({ email })
 
-export const ResetPasswordSchema = z.object({
+/** Elegir la contraseña con el enlace de un email: al confirmar la cuenta y al recuperarla. */
+export const SetPasswordSchema = z.object({
   token: z.string().min(20, "El enlace no es válido"),
   password: newPassword,
-})
-
-export const TokenSchema = z.object({
-  token: z.string().min(20, "El enlace no es válido"),
 })

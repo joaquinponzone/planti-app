@@ -1,13 +1,14 @@
 import { describe, expect, test } from "bun:test"
 import { eq } from "drizzle-orm"
 
-import { BackupError, MAX_BACKUP_BYTES, planImport, planImportFromText } from "@/lib/backup"
+import { BackupError, FUTURE_TOLERANCE_MS, MAX_BACKUP_BYTES, planImport, planImportFromText } from "@/lib/backup"
+import { PlantSchema } from "@/lib/plant-validation"
 import { buildExport } from "@/server/backup/export"
 import { applyImport } from "@/server/backup/import"
 import { db } from "@/server/db"
 import { plants, schedules, users } from "@/server/db/schema"
 import * as M from "@/server/plants/mutations"
-import { getPlant, listPlants } from "@/server/plants/queries"
+import { getPlant, listArchivedPlants, listPlants } from "@/server/plants/queries"
 
 import realBackup from "./fixtures/backup-real.json"
 import { DAY, createUser } from "./helpers"
@@ -115,11 +116,22 @@ describe("formato viejo (export de localStorage)", () => {
     expect(all).toContain("Umbrales inválidos")
   })
 
-  test("las archivadas se importan pero no aparecen en la lista", async () => {
-    const user = await createUser()
+  test("las archivadas van aparte, y al restaurarlas vuelven a la lista con su historial", async () => {
+    const [user, other] = [await createUser(), await createUser()]
     await applyImport(db, user.id, planImport(messy))
     expect(await listPlants(user.id)).toEqual([])
-    expect(await db.$count(plants, eq(plants.userId, user.id))).toBe(1)
+    const [archived] = await listArchivedPlants(user.id)
+    expect(archived.name).toBe("Monstera")
+
+    // Ni verla ni restaurarla desde otra cuenta.
+    expect(await listArchivedPlants(other.id)).toEqual([])
+    expect(await M.restorePlant(other.id, archived.id)).toBe(false)
+    expect(await listPlants(user.id)).toEqual([])
+
+    expect(await M.restorePlant(user.id, archived.id)).toBe(true)
+    expect(await listArchivedPlants(user.id)).toEqual([])
+    expect((await listPlants(user.id)).map((p) => p.id)).toEqual([archived.id])
+    expect((await getPlant(user.id, archived.id))?.activities).toHaveLength(2)
   })
 
   test("un backup grande (como el real: 44 plantas, ~15 cuidados cada una) entra completo", async () => {
@@ -294,6 +306,58 @@ describe("exportar e importar (formato v2)", () => {
     const plan = planImport({ app: "planti", version: 2, plants: [p, p] })
     expect(plan.plants).toHaveLength(1)
     expect(plan.warnings[0]).toContain("aparece dos veces")
+  })
+})
+
+describe("los mismos topes que los formularios", () => {
+  const now = new Date("2026-12-26T12:00:00Z")
+  const at = (ms: number) => new Date(now.getTime() + ms).toISOString()
+  const v2 = (plant: object) => ({
+    app: "planti",
+    version: 2,
+    plants: [{ id: "p1", name: "Potus", activities: [], schedules: [], ...plant }],
+  })
+  const legacy = (plant: object) => ({ plants: [{ name: "Potus", ...plant }] })
+
+  test("un texto larguísimo se corta, se avisa y queda editable en la app", () => {
+    const long = "a".repeat(50_000)
+    const texts = { name: long, scientificName: long, location: long, notes: long }
+    for (const raw of [v2(texts), legacy(texts)]) {
+      const plan = planImport(raw, now)
+      const { name, scientificName, location, notes } = plan.plants[0]
+      expect([name, scientificName, location, notes].map((t) => t?.length)).toEqual([100, 100, 100, 2000])
+      expect(PlantSchema.safeParse({ name, scientificName, location, notes }).success).toBe(true)
+      expect(plan.warnings).toHaveLength(4)
+      expect(plan.warnings.every((w) => w.length < 200)).toBe(true) // el aviso no repite el texto entero
+    }
+  })
+
+  test("un texto justo en el tope no se toca, y al cortar no queda medio emoji", () => {
+    expect(planImport(v2({ name: "a".repeat(100) }), now)).toMatchObject({ plants: [{ name: "a".repeat(100) }], warnings: [] })
+    expect(planImport(v2({ name: `${"a".repeat(99)}🌱` }), now).plants[0].name).toBe("a".repeat(99))
+  })
+
+  test("las notas de un cuidado también se cortan", () => {
+    const plan = planImport(v2({ activities: [{ type: "watered", performedAt: at(0), notes: "n".repeat(3000) }] }), now)
+    expect(plan.plants[0].activities[0].notes).toHaveLength(2000)
+    expect(plan.warnings).toHaveLength(1)
+  })
+
+  test("un cuidado futuro se descarta; uno de un reloj apenas adelantado, no", () => {
+    const soon = at(FUTURE_TOLERANCE_MS / 2)
+    const activities = [at(5 * DAY), soon].map((performedAt) => ({ type: "watered", performedAt }))
+    const plan = planImport(v2({ activities }), now)
+    expect(plan.plants[0].activities.map((a) => a.performedAt.toISOString())).toEqual([soon])
+    expect(plan.warnings).toEqual(["Potus: un cuidado con fecha futura se descarta."])
+    expect(planImport(legacy({ lastWatered: at(5 * DAY) }), now).plants[0].activities).toEqual([])
+  })
+
+  test("una rutina futura o con una frecuencia imposible se descarta", () => {
+    const routine = { type: "watering", frequencyDays: 7, lastPerformedAt: at(-DAY), nextDueAt: at(6 * DAY) }
+    const schedulesOf = (change: object) => planImport(v2({ schedules: [{ ...routine, ...change }] }), now).plants[0].schedules
+    expect(schedulesOf({})).toHaveLength(1) // el próximo cuidado sí puede ser futuro
+    expect(schedulesOf({ lastPerformedAt: at(5 * DAY) })).toEqual([])
+    expect(schedulesOf({ frequencyDays: 1e12 })).toEqual([])
   })
 })
 

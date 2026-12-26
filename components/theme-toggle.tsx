@@ -20,7 +20,8 @@ export function ThemeToggle() {
   const { setTheme, theme } = useTheme()
 
   if (!mounted) {
-    return null
+    // El hueco del botón, para que los de al lado no salten al hidratar.
+    return <div aria-hidden className="size-9 touch:size-11" />
   }
 
   return (
@@ -28,7 +29,7 @@ export function ThemeToggle() {
       variant="outline"
       size="icon"
       onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-      className="border-2 border-black neo-brutalist-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+      className="border-2 border-black neo-brutalist-shadow neo-press transition-all"
     >
       <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
       <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />

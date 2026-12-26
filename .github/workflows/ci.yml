@@ -22,7 +22,7 @@ jobs:
 
       # `next typegen` genera `next-env.d.ts` y los tipos de las rutas, que no
       # están en el repo (los crea `next dev`). Así `tsc` chequea en CI lo mismo
-      # que en local, sin correr un build entero.
+      # que en local.
       - name: Typecheck
         run: bun run typecheck
 
@@ -30,3 +30,8 @@ jobs:
       # falta secretos.
       - name: Tests
         run: bun run test
+
+      # Atrapa lo que `tsc` no ve (por ejemplo, un componente de cliente que
+      # importa código de servidor). No toca la base ni necesita secretos.
+      - name: Build
+        run: bun run build

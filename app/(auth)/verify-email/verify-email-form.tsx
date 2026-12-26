@@ -1,36 +1,44 @@
 "use client"
 
 import Link from "next/link"
-import { useActionState } from "react"
 import { MailCheck } from "lucide-react"
 
-import { AuthCard, FormMessage, SubmitButton } from "@/components/auth/auth-form"
-import { maskEmail } from "@/lib/auth-validation"
+import { AuthCard, Field, FormMessage, SubmitButton } from "@/components/auth/auth-form"
+import { maskEmail, PASSWORD_MIN_LENGTH } from "@/lib/auth-validation"
+import { useFormAction } from "@/lib/use-form-action"
 
 import { resendVerification, verifyEmail, type FormState } from "../actions"
 
 export function VerifyEmailForm({ token, email }: { token?: string; email?: string }) {
-  const [verifyState, verifyAction] = useActionState<FormState, FormData>(verifyEmail, {})
-  const [resendState, resendAction] = useActionState<FormState, FormData>(resendVerification, {})
+  const [verifyState, verifyAction] = useFormAction<FormState>(verifyEmail, {})
+  const [resendState, resendAction] = useFormAction<FormState>(resendVerification, {})
 
   if (token) {
     return (
-      <AuthCard title="Confirmá tu email" subtitle="Un clic y entrás.">
+      <AuthCard title="Elegí tu contraseña" subtitle="Con esto confirmás tu email y entrás.">
         <form action={verifyAction} className="space-y-6">
           <input type="hidden" name="token" value={token} />
           <FormMessage error={verifyState.error} />
+          <Field
+            label="Contraseña"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={PASSWORD_MIN_LENGTH}
+            hint={`Al menos ${PASSWORD_MIN_LENGTH} caracteres.`}
+            required
+          />
           <SubmitButton>
             <MailCheck className="mr-2 h-6 w-6" />
-            Confirmar mi email
+            Confirmar y entrar
           </SubmitButton>
         </form>
         {verifyState.error && (
           <p className="mt-6 text-sm">
-            Podés{" "}
-            <Link href="/login" className="font-bold underline underline-offset-4">
-              entrar
-            </Link>{" "}
-            para pedir un enlace nuevo.
+            ¿El enlace no sirve?{" "}
+            <Link href="/register" className="font-bold underline underline-offset-4">
+              Pedí uno nuevo
+            </Link>
           </p>
         )}
       </AuthCard>

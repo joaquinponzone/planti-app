@@ -57,10 +57,10 @@ describe("tokens de email", () => {
     await issueToken(user, "verify_email")
     const second = emails.lastToken()
 
-    expect(await verifyEmailToken(first)).toBeNull() // reemplazado
-    const verified = await verifyEmailToken(second)
+    expect(await verifyEmailToken(first, "chosen-pass-1")).toBeNull() // reemplazado
+    const verified = await verifyEmailToken(second, "chosen-pass-2")
     expect(verified?.emailVerifiedAt).toBeInstanceOf(Date)
-    expect(await verifyEmailToken(second)).toBeNull() // ya usado
+    expect(await verifyEmailToken(second, "chosen-pass-3")).toBeNull() // ya usado
 
     await skipCooldown(user.id)
     const before = emails.count()
@@ -87,7 +87,7 @@ describe("tokens de email", () => {
     expect(after!.sessionVersion).toBe(user.sessionVersion + 1)
     expect(after!.emailVerifiedAt).toBeInstanceOf(Date)
     expect(await verifyPassword("brand-new-pass", after!.passwordHash)).toBe(true)
-    expect(await verifyEmailToken(verifyToken)).toBeNull()
+    expect(await verifyEmailToken(verifyToken, "chosen-pass-4")).toBeNull()
   })
 
   test(`como mucho ${MAX_SENDS_PER_HOUR} envíos por hora`, async () => {
