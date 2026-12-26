@@ -74,7 +74,7 @@ function ThresholdsForm({ warningDays, dangerDays, onDone }: Thresholds & { onDo
         <p className="text-sm text-muted-foreground">Días sin regar hasta que la tarjeta cambia de color.</p>
       </div>
       {state.error && (
-        <p role="alert" className="text-sm font-medium text-destructive">
+        <p role="alert" className="text-sm font-bold text-red-700 dark:text-red-300">
           {state.error}
         </p>
       )}

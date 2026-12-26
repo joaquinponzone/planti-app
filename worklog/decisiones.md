@@ -4,6 +4,21 @@ La más nueva arriba. Una decisión revertida no se borra: se marca **reemplazad
 
 ---
 
+## D-021 · Los formularios también avisan en el lugar
+
+2026-12-26
+
+**Decisión:** extiende D-020 a todo `<form action>`. `useFormAction` convierte una falla de red
+en el `error` del formulario y conserva lo enviado. Lo que no es un formulario ni un botón
+simple usa `settleAction`, que devuelve el resultado entero.
+
+**Por qué:** perder la pantalla con un formulario lleno es peor que con un botón.
+
+**Reglas:**
+- Ningún componente usa `useActionState` directo, tampoco los formularios sin campos (amplía
+  D-012, que lo pedía sólo donde se escribe).
+- Las contraseñas se vuelven a escribir: no se conservan (D-012).
+
 ## D-020 · Un botón que falla avisa en el lugar
 
 2026-12-26

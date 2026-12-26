@@ -46,5 +46,6 @@ La migración `0002` corre sola en el deploy. En local, `bun run db:migrate`.
 
 ## Pendiente
 
-- Los formularios (planta, alertas, login), la importación y `/admin` todavía muestran la
-  pantalla de error si se corta la conexión.
+- ~~Los formularios (planta, alertas, login), la importación y `/admin` todavía muestran la
+  pantalla de error si se corta la conexión.~~ Hecho:
+  [entrada](2026-12-26-formularios-sin-conexion.md).

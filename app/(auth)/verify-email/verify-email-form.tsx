@@ -1,17 +1,17 @@
 "use client"
 
 import Link from "next/link"
-import { useActionState } from "react"
 import { MailCheck } from "lucide-react"
 
 import { AuthCard, Field, FormMessage, SubmitButton } from "@/components/auth/auth-form"
 import { maskEmail, PASSWORD_MIN_LENGTH } from "@/lib/auth-validation"
+import { useFormAction } from "@/lib/use-form-action"
 
 import { resendVerification, verifyEmail, type FormState } from "../actions"
 
 export function VerifyEmailForm({ token, email }: { token?: string; email?: string }) {
-  const [verifyState, verifyAction] = useActionState<FormState, FormData>(verifyEmail, {})
-  const [resendState, resendAction] = useActionState<FormState, FormData>(resendVerification, {})
+  const [verifyState, verifyAction] = useFormAction<FormState>(verifyEmail, {})
+  const [resendState, resendAction] = useFormAction<FormState>(resendVerification, {})
 
   if (token) {
     return (
