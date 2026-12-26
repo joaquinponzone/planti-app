@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import { Download, LogOut, Upload, UserRound, UsersRound } from "lucide-react"
 
@@ -8,6 +10,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 const itemClass =
   "flex items-center text-black h-10 touch:h-11 px-4 font-bold text-sm border-2 border-black justify-between w-full hover:bg-primary/30 bg-neutral-100 neo-brutalist-shadow neo-press transition-all"
 
+/**
+ * De cliente aunque no use estado: `PopoverTrigger asChild` necesita recibir el
+ * botón ya armado. Desde un Server Component le llega como una referencia sin
+ * resolver, Radix no la reconoce y en dev el servidor manda el HTML sin el botón.
+ */
 export function AccountMenu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
   return (
     <Popover>

@@ -85,6 +85,4 @@ Después de mergear:
 
 ## Limpieza menor
 
-- En dev, error de hidratación en el botón "Cuenta" (el HTML del servidor no lo trae). En
-  el build de producción sí lo trae; no se investigó la causa.
 - La zona horaria es fija (Buenos Aires) y no hay forma de cambiarla.
