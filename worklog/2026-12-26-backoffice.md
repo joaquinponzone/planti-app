@@ -16,7 +16,8 @@ vienen van a ser una beta cerrada: hace falta dar el acceso persona por persona.
   comunes, sin IA.
 - **Permisos:** `requireAdmin()` en `lib/dal.ts`. Quien no es admin ve una 404. Lo llaman la
   página y la acción, cada una por su cuenta.
-- **Pantalla:** `/admin`, con enlace en el menú de la cuenta sólo para admins. Email, si lo
+- **Pantalla:** `/admin`, con enlace sólo para admins en el menú de la cuenta (después pasó a
+  [la barra](2026-12-26-admin-en-la-barra.md)). Email, si lo
   confirmó, cantidad de plantas activas, última visita, fecha de registro y acceso a la IA.
   Se busca por email y se filtra por Con IA o Sin IA.
 - **Script:** `bun scripts/set-role.ts <email> <admin|user>`.
