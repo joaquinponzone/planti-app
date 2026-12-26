@@ -1,5 +1,7 @@
+"use client"
+
 import Link from "next/link"
-import { Download, LogOut, Upload, UserRound } from "lucide-react"
+import { Download, LogOut, Upload, UserRound, UsersRound } from "lucide-react"
 
 import { logout } from "@/app/(auth)/actions"
 import { Button } from "@/components/ui/button"
@@ -8,7 +10,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 const itemClass =
   "flex items-center text-black h-10 touch:h-11 px-4 font-bold text-sm border-2 border-black justify-between w-full hover:bg-primary/30 bg-neutral-100 neo-brutalist-shadow neo-press transition-all"
 
-export function AccountMenu({ email }: { email: string }) {
+/**
+ * De cliente aunque no use estado: `PopoverTrigger asChild` necesita recibir el
+ * botón ya armado. Desde un Server Component le llega como una referencia sin
+ * resolver, Radix no la reconoce y en dev el servidor manda el HTML sin el botón.
+ */
+export function AccountMenu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -32,6 +39,12 @@ export function AccountMenu({ email }: { email: string }) {
           <Link href="/import" className={itemClass}>
             Importar un backup <Upload className="h-4 w-4" />
           </Link>
+          {/* Sólo esconde el enlace: quien protege la página es `requireAdmin()`. */}
+          {isAdmin && (
+            <Link href="/admin" className={itemClass}>
+              Administrar usuarios <UsersRound className="h-4 w-4" />
+            </Link>
+          )}
           <form action={logout} className="mt-2">
             <button type="submit" className={itemClass}>
               Salir <LogOut className="h-4 w-4" />

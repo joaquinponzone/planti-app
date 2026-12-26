@@ -4,6 +4,35 @@ La más nueva arriba. Una decisión revertida no se borra: se marca **reemplazad
 
 ---
 
+## D-017 · La IA es una beta cerrada; el registro sigue abierto
+
+2026-12-26
+
+**Decisión:** cualquiera puede registrarse y cuidar sus plantas. Las funciones de IA son
+sólo para las cuentas a las que un admin les da acceso desde `/admin`
+(`users.ai_access_at`; null es sin acceso).
+
+**Por qué:** lo que cuesta plata por uso es la IA, no guardar plantas. Con los dos permisos
+separados, quienes ya usan Planti son los candidatos para la beta, y más adelante se puede
+cobrar la IA sin sacarle nada a nadie.
+
+**Reglas:**
+- Toda función de IA chequea `user.aiAccessAt` en el servidor. Esconder el botón no alcanza.
+- Un admin no tiene IA por ser admin: se la da como a cualquiera. Un permiso, una columna.
+- El rol se cambia sólo con `scripts/set-role.ts`. Ninguna pantalla ni acción lo escribe.
+- El rol y el acceso se leen de la base en cada pedido, no del JWT: sacarlos corre al
+  instante.
+- El admin ve cuántas plantas tiene una cuenta, no sus nombres, notas ni historial.
+- Los emails ajenos no van en la URL: el buscador de `/admin` filtra en el navegador (al
+  revés que D-013).
+
+**Descartado:** cerrar toda la app con lista de espera (suma fricción para proteger algo que
+no cuesta), una lista de emails de admin en una variable de entorno (cambiarla exige otro
+deploy), un proyecto aparte para el backoffice (otra auth y otro deploy para una pantalla) y
+el subdominio `backoffice.planti.casa` (la cookie de sesión vale sólo para `planti.casa`, y
+con el mismo código y la misma base no protege más que el chequeo de rol). Revisar lo del
+subdominio si lo usan personas ajenas a Planti o si el admin necesita una sesión propia.
+
 ## D-016 · El celular se diseña para el dedo, no para un mouse chico
 
 2026-12-26
