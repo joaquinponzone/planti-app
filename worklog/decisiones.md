@@ -4,6 +4,45 @@ La más nueva arriba. Una decisión revertida no se borra: se marca **reemplazad
 
 ---
 
+## D-020 · Un botón que falla avisa en el lugar
+
+2026-12-26
+
+**Decisión:** toda Server Action que se llama desde un botón pasa por `runAction`
+(`lib/run-action.ts`), que devuelve el mensaje de error en vez de tirar. El mensaje se muestra
+al lado de lo que se tocó.
+
+**Por qué:** en una transición, un error de red llega a `error.tsx` y reemplaza toda la
+pantalla. En una PWA que se usa caminando por la casa, quedarse sin señal es normal.
+
+**Reglas:**
+- Un diálogo que falla queda abierto, con lo que se escribió.
+- `runAction` deja pasar los `redirect()` y `notFound()` de Next: una sesión vencida va al
+  login.
+
+**Descartado:** `experimental.useOffline` de Next (es experimental, deja el botón cargando sin
+decir por qué y no cubre los errores del servidor).
+
+## D-019 · Tope de emails por IP, además del de cada cuenta
+
+2026-12-26
+
+**Decisión:** 10 pedidos por hora y por IP, sumando registro, reenvío y recuperar contraseña.
+
+**Por qué:** el tope por cuenta no frena a quien usa un email distinto cada vez. Así cualquiera
+podía mandarle correo de Planti a desconocidos y agotar el cupo de Resend.
+
+**Reglas:**
+- Cuenta igual exista o no la cuenta: si no, el tope diría qué emails están registrados.
+- Un pedido rechazado no cuenta, así que insistir no alarga la espera.
+- Se guarda la IP sin el email, y las filas de más de una hora se borran con el pedido
+  siguiente.
+
+**Límite conocido:** quien use muchas IPs lo esquiva, y una conexión compartida por mucha gente
+puede llegar al tope. Si pasa, revisar el número o sumar un captcha.
+
+**Descartado:** un tope global por día (cualquiera podría bloquearle el registro a todos).
+
 ## D-018 · La contraseña se elige al confirmar el email, no al registrarse
 
 2026-12-26

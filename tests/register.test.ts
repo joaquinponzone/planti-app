@@ -3,15 +3,17 @@ import { eq } from "drizzle-orm"
 
 import { NO_PASSWORD, verifyPassword } from "@/server/auth/password"
 import { verifySessionToken } from "@/server/auth/jwt"
+import { EMAIL_WINDOW_MS, MAX_EMAIL_REQUESTS_PER_IP, allowEmailRequest } from "@/server/auth/rate-limit"
 import { db } from "@/server/db"
-import { authTokens, users } from "@/server/db/schema"
+import { authTokens, emailRequests, users } from "@/server/db/schema"
 
 import { createUser, emails } from "./helpers"
 
 // Las Server Actions de verdad, con una cookie y un `after()` de mentira.
 let cookie: string | undefined
+let ip: string | undefined
 mock.module("next/headers", () => ({
-  headers: async () => new Headers(),
+  headers: async () => new Headers(ip ? { "x-forwarded-for": ip } : {}),
   cookies: async () => ({
     get: () => (cookie ? { value: cookie } : undefined),
     set: (_name: string, value: string) => void (cookie = value),
@@ -24,7 +26,7 @@ mock.module("next/server", () => ({ after: (task: () => unknown) => void afterRe
 const serverNavigation = await import("next/dist/client/components/navigation.react-server")
 mock.module("next/navigation", () => serverNavigation)
 
-const { login, register, verifyEmail } = await import("@/app/(auth)/actions")
+const { forgotPassword, login, register, resendVerification, verifyEmail } = await import("@/app/(auth)/actions")
 
 const ATTACKER_PASSWORD = "clave-del-atacante"
 const OWNER_PASSWORD = "clave-de-la-duena"
@@ -59,6 +61,7 @@ async function skipCooldown(email: string) {
 
 beforeEach(() => {
   cookie = undefined
+  ip = undefined
 })
 
 describe("la contraseña se elige al confirmar el email", () => {
@@ -141,4 +144,52 @@ test("un enlace de confirmación no cambia la contraseña de una cuenta ya confi
   await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.email, email))
   expect(await submit(verifyEmail, { token, password: ATTACKER_PASSWORD })).toContain("El enlace venció")
   expect((await findUser(email)).passwordHash).toBe(NO_PASSWORD)
+})
+
+describe("límite de emails por IP", () => {
+  const TOO_MANY = "Se pidieron demasiados emails"
+
+  test("registros a direcciones distintas: pasado el tope no crea cuentas ni manda emails", async () => {
+    ip = "3.3.3.1"
+    const sent = emails.count()
+    for (let i = 0; i < MAX_EMAIL_REQUESTS_PER_IP; i++) {
+      expect(await submit(register, { email: newEmail() })).toStartWith("/verify-email")
+    }
+    const extra = newEmail()
+    expect(await submit(register, { email: extra })).toContain(TOO_MANY)
+    expect(emails.count()).toBe(sent + MAX_EMAIL_REQUESTS_PER_IP)
+    expect(await findUser(extra)).toBeUndefined()
+
+    ip = "3.3.3.2" // otra conexión no paga por ésta
+    expect(await submit(register, { email: extra })).toStartWith("/verify-email")
+  })
+
+  test("los tres formularios comparten el tope, exista o no la cuenta", async () => {
+    ip = "3.3.3.3"
+    const { email } = await createUser()
+    const actions = [register, resendVerification, forgotPassword]
+    for (let i = 0; i < MAX_EMAIL_REQUESTS_PER_IP; i++) {
+      await submit(actions[i % 3], { email: i % 2 ? email : newEmail() })
+    }
+    for (const action of actions) {
+      expect(await submit(action, { email })).toContain(TOO_MANY)
+      expect(await submit(action, { email: newEmail() })).toContain(TOO_MANY)
+    }
+  })
+
+  test("pedidos simultáneos no pasan el tope", async () => {
+    const allowed = await Promise.all(Array.from({ length: MAX_EMAIL_REQUESTS_PER_IP * 2 }, () => allowEmailRequest("3.3.3.4")))
+    expect(allowed.filter(Boolean)).toHaveLength(MAX_EMAIL_REQUESTS_PER_IP)
+  })
+
+  test("al pasar la hora se libera, y las filas viejas se borran", async () => {
+    for (let i = 0; i < MAX_EMAIL_REQUESTS_PER_IP; i++) await allowEmailRequest("3.3.3.5")
+    expect(await allowEmailRequest("3.3.3.5")).toBe(false)
+    await db
+      .update(emailRequests)
+      .set({ createdAt: new Date(Date.now() - EMAIL_WINDOW_MS - 1000) })
+      .where(eq(emailRequests.ip, "3.3.3.5"))
+    expect(await allowEmailRequest("3.3.3.5")).toBe(true)
+    expect(await db.$count(emailRequests, eq(emailRequests.ip, "3.3.3.5"))).toBe(1)
+  })
 })

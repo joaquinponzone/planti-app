@@ -41,6 +41,8 @@ import {
 } from "@/lib/care"
 import { saveCollapsedLocations } from "@/lib/collapsed-locations"
 import { formatDaysAgo } from "@/lib/dates"
+import { groupBy } from "@/lib/group-by"
+import { runAction } from "@/lib/run-action"
 import { cn } from "@/lib/utils"
 import { badgeVariants } from "./ui/badge"
 import { WateringFilter } from "./watering-filter"
@@ -74,6 +76,12 @@ function PlantCard({
   onDelete: (id: string) => void
 }) {
   const [watering, startWatering] = useTransition()
+  const [error, setError] = useState<string | null>(null)
+
+  function water() {
+    setError(null)
+    startWatering(async () => setError(await runAction(() => addCareActivity({ plantId: plant.id, type: "watered" }))))
+  }
 
   return (
     <div
@@ -105,7 +113,7 @@ function PlantCard({
 
         <div className="flex shrink-0 items-center gap-3 md:gap-2">
           <Button
-            onClick={() => startWatering(async () => void (await addCareActivity({ plantId: plant.id, type: "watered" })))}
+            onClick={water}
             disabled={watering}
             className={cn(
               "bg-blue-500 hover:bg-blue-600 text-white border-2 border-black neo-brutalist-shadow neo-press transition-all",
@@ -164,6 +172,12 @@ function PlantCard({
         </div>
       </div>
 
+      {error && (
+        <p role="alert" className="border-t-2 border-black bg-white p-3 text-sm font-bold text-red-700 dark:text-red-300 dark:bg-neutral-800">
+          {error}
+        </p>
+      )}
+
       {plant.needsCare && (
         <div className="bg-destructive/20 p-3 text-sm font-medium border-t-2 border-destructive">Necesita cuidados</div>
       )}
@@ -183,7 +197,8 @@ export default function PlantList({
 }) {
   const [plantToDelete, setPlantToDelete] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState(() => new Set(initialCollapsed))
-  const [, startDeleting] = useTransition()
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deleting, startDeleting] = useTransition()
   const searchParams = useSearchParams()
 
   if (plants.length === 0) {
@@ -228,11 +243,8 @@ export default function PlantList({
   }
 
   // Agrupadas por ubicación; el servidor ya las manda ordenadas por último riego.
-  const groupedPlants = visible.reduce<Record<string, typeof visible>>((acc, entry) => {
-    ;(acc[locationOf(entry.plant)] ??= []).push(entry)
-    return acc
-  }, {})
-  const visibleLocations = Object.keys(groupedPlants)
+  const groupedPlants = groupBy(visible, (entry) => locationOf(entry.plant))
+  const visibleLocations = [...groupedPlants.keys()]
   const allCollapsed = visibleLocations.length > 0 && visibleLocations.every((l) => collapsed.has(l))
 
   function updateCollapsed(next: Set<string>) {
@@ -260,6 +272,22 @@ export default function PlantList({
       else next.add(l)
     }
     updateCollapsed(next)
+  }
+
+  function closeDeleteDialog() {
+    setPlantToDelete(null)
+    setDeleteError(null)
+  }
+
+  function confirmDelete() {
+    const id = plantToDelete
+    if (!id) return
+    setDeleteError(null)
+    startDeleting(async () => {
+      const error = await runAction(() => deletePlant(id))
+      if (error) setDeleteError(error)
+      else closeDeleteDialog()
+    })
   }
 
   return (
@@ -305,7 +333,7 @@ export default function PlantList({
         </div>
       )}
 
-      {Object.entries(groupedPlants).map(([location, entries]) => {
+      {[...groupedPlants].map(([location, entries]) => {
         const statuses = entries.map((e) => e.status)
         const inDanger = statuses.filter((s) => s === "danger").length
         const inWarning = statuses.filter((s) => s === "warning").length
@@ -376,7 +404,7 @@ export default function PlantList({
         )
       })}
 
-      <AlertDialog open={!!plantToDelete} onOpenChange={() => setPlantToDelete(null)}>
+      <AlertDialog open={!!plantToDelete} onOpenChange={closeDeleteDialog}>
         <AlertDialogContent className="border-2 border-black neo-brutalist-shadow">
           <AlertDialogHeader>
             <AlertDialogTitle>¿Borrar la planta?</AlertDialogTitle>
@@ -384,17 +412,22 @@ export default function PlantList({
               No se puede deshacer: se borran la planta y todo su historial.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {deleteError && (
+            <p role="alert" className="text-sm font-bold text-red-700 dark:text-red-300">
+              {deleteError}
+            </p>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel className="border-2 border-black">Cancelar</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90 border-2 border-black"
-              onClick={() => {
-                const id = plantToDelete
-                if (id) startDeleting(() => deletePlant(id))
-                setPlantToDelete(null)
+              disabled={deleting}
+              onClick={(event) => {
+                event.preventDefault() // no cerrar todavía: si falla, el error se ve acá
+                confirmDelete()
               }}
             >
-              Borrar
+              {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Borrar"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

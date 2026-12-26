@@ -12,7 +12,7 @@ import {
 } from "@/lib/auth-validation"
 import { safeFrom } from "@/lib/safe-redirect"
 import { NO_PASSWORD, verifyPassword } from "@/server/auth/password"
-import { clearFailedLogins, isLoginAllowed, recordFailedLogin } from "@/server/auth/rate-limit"
+import { allowEmailRequest, clearFailedLogins, isLoginAllowed, recordFailedLogin } from "@/server/auth/rate-limit"
 import { createSession, destroySession } from "@/server/auth/session"
 import { issueToken, resetPasswordWithToken, verifyEmailToken } from "@/server/auth/tokens"
 import { db } from "@/server/db"
@@ -27,6 +27,7 @@ export type FormState = {
 
 const INVALID_CREDENTIALS = "Email o contraseña incorrectos"
 const INVALID_LINK = "El enlace venció, ya se usó o pediste uno más nuevo."
+const TOO_MANY_EMAILS = "Se pidieron demasiados emails desde esta conexión. Probá de nuevo en una hora."
 const GENERIC_EMAIL_SENT = "Si hay una cuenta con ese email, te mandamos un enlace. Revisá tu bandeja de entrada."
 
 function firstIssue(error: { issues: { message: string }[] }): FormState {
@@ -88,6 +89,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   const parsed = EmailSchema.safeParse({ email: formData.get("email") })
   if (!parsed.success) return firstIssue(parsed.error)
   const { email } = parsed.data
+  if (!(await allowEmailRequest(await clientIp()))) return { error: TOO_MANY_EMAILS }
 
   // `onConflictDoNothing`: si la cuenta ya existe no la toca, y no falla con un
   // error de UNIQUE (que la delataría).
@@ -107,6 +109,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
 export async function resendVerification(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = EmailSchema.safeParse({ email: formData.get("email") })
   if (!parsed.success) return firstIssue(parsed.error)
+  if (!(await allowEmailRequest(await clientIp()))) return { error: TOO_MANY_EMAILS }
 
   const user = await findUserByEmail(parsed.data.email)
   if (user && !user.emailVerifiedAt) after(() => issueToken(user, "verify_email"))
@@ -134,6 +137,7 @@ export async function verifyEmail(_prev: FormState, formData: FormData): Promise
 export async function forgotPassword(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = EmailSchema.safeParse({ email: formData.get("email") })
   if (!parsed.success) return firstIssue(parsed.error)
+  if (!(await allowEmailRequest(await clientIp()))) return { error: TOO_MANY_EMAILS }
 
   const user = await findUserByEmail(parsed.data.email)
   if (user) after(() => issueToken(user, "reset_password"))

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { CARE_ACTIVITY_LABELS, type CareActivityType } from "@/lib/care"
+import { runAction } from "@/lib/run-action"
 
 const PLACEHOLDERS = {
   repotted: "Contá cómo fue el trasplante (por ejemplo: tamaño de la maceta nueva, tierra que usaste)",
@@ -36,14 +37,14 @@ export function CareActivityDialog({
   const placeholder = PLACEHOLDERS[activityType as keyof typeof PLACEHOLDERS]
 
   function handleSubmit() {
+    setError(null)
     start(async () => {
-      const result = await addCareActivity({ plantId, type: activityType, notes })
-      if (result.error) {
-        setError(result.error)
+      const failure = await runAction(() => addCareActivity({ plantId, type: activityType, notes }))
+      if (failure) {
+        setError(failure) // el diálogo queda abierto, con las notas escritas
         return
       }
       setNotes("")
-      setError(null)
       setIsOpen(false)
     })
   }
@@ -60,7 +61,7 @@ export function CareActivityDialog({
             <DialogTitle>{CARE_ACTIVITY_LABELS[activityType]}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 pb-2 md:py-4">
-            {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
+            {error && <p role="alert" className="text-sm font-bold text-red-700 dark:text-red-300">{error}</p>}
             <Textarea
               aria-label="Notas"
               placeholder={placeholder}

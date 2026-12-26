@@ -125,6 +125,24 @@ export const loginAttempts = sqliteTable(
 )
 
 /**
+ * Pedidos que terminan en un email (registrarse, reenviar la confirmación,
+ * recuperar la contraseña), para ponerles un tope por IP. Una fila dura lo que
+ * la ventana del límite. No guarda el email: para contar no hace falta.
+ */
+export const emailRequests = sqliteTable(
+  "email_requests",
+  {
+    id: id(),
+    ip: text("ip").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("email_requests_ip_idx").on(t.ip, t.createdAt),
+    index("email_requests_created_idx").on(t.createdAt),
+  ],
+)
+
+/**
  * Un dispositivo suscripto a avisos push. "Tiene los avisos activados" es que
  * exista una fila: un flag aparte se desincroniza apenas el navegador vence la
  * suscripción.
