@@ -31,14 +31,15 @@ Actualizado: 2026-12-26
 | — | Menores de la auditoría: importación, archivadas, "Salir", cabeceras, dependencias y CI | ✅ (falta mirarlo en Vercel) | [menores](2026-12-26-menores-de-la-auditoria.md) |
 | 6 | Push: VAPID, `web-push`, cron diario, pantalla de rutinas | pendiente | — |
 | 7 | Fotos con Vercel Blob | pendiente | — |
-| 8 | IA en beta cerrada: primera función, registro de consumo y tope por usuario | pendiente | — |
+| 8 | IA en beta cerrada: Planti Doctor, registro de consumo y tope por usuario | ✅ (falta la clave en producción y probar en un celular) | [planti doctor](2026-12-26-planti-doctor.md) |
 
 ## Próximo: salir a producción
 
 Antes de mergear a `main`:
 
 1. **Vercel, scope Production:** `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `AUTH_SECRET`,
-   `RESEND_API_KEY`, `RESEND_FROM_DOMAIN` y, opcional, `APP_URL` (solo acá).
+   `RESEND_API_KEY`, `RESEND_FROM_DOMAIN`, `ANTHROPIC_API_KEY` (sin ella no anda el Planti
+   Doctor) y, opcional, `APP_URL` (solo acá).
 2. **Vercel, scope Preview:** una base aparte (`planti-preview` en Turso), un `AUTH_SECRET`
    **distinto** del de producción (si no, una cookie del preview sirve en producción) y
    Resend. Sin `TURSO_DATABASE_URL` en Preview, el build de cualquier branch falla.
@@ -74,14 +75,13 @@ Después de mergear:
   en el 4a hasta tener la subida real. Ojo: `BLOB_READ_WRITE_TOKEN` (de 2025) está cargado
   en **todos** los entornos de Vercel. Antes de usarlo, separar Preview (otro store o
   ninguno); si no, lo que se sube probando un preview cae en el store de producción.
-- **8 · IA.** El acceso ya existe (`users.ai_access_at`, D-017); falta la primera función.
-  Junto con ella, no después: una tabla de consumo por usuario (función, modelo, tokens,
-  costo) y un tope mensual por cuenta. Dar acceso a mano no limita el gasto, y sin consumo
-  medido no hay con qué decidir si cobrar ni cuánto. Los pagos van después de esos datos.
+- **8 · IA.** El Planti Doctor ya está (D-025), con el consumo en `ai_usage`. Falta mostrarlo
+  en `/admin`. Los pagos van después de tener esos datos.
 
 ## Preguntas abiertas
 
-- **Qué hace la IA primero.** Si mira fotos, depende del paso 7.
+- **Cuánto acierta el Planti Doctor.** Se eligió el modelo con 8 fotos y ninguna de una planta
+  sana. Mirar los primeros diagnósticos reales antes de abrir la beta a más gente.
 - **Horario del recordatorio diario.** El plan Hobby de Vercel permite un cron por día, así
   que el aviso llegaría a la misma hora para todos (por ejemplo, 9 AM de Argentina).
   Respetar la hora local de cada usuario requiere el plan Pro o un cron externo. Hay que

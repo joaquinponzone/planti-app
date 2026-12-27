@@ -7,6 +7,7 @@ import {
   DEFAULT_WARNING_DAYS,
   SCHEDULE_TYPES,
 } from "../../lib/care"
+import { DIAGNOSIS_STATUSES, LIGHT_LEVELS, type Diagnosis } from "../../lib/doctor"
 import { USER_ROLES } from "../../lib/user-role"
 
 /*
@@ -280,8 +281,61 @@ export const plantPhotos = sqliteTable(
   (t) => [index("plant_photos_plant_idx").on(t.plantId, t.createdAt)],
 )
 
+/* -------------------------------------------------------------------------- */
+/* IA                                                                          */
+/* -------------------------------------------------------------------------- */
+
+/** Diagnósticos del Planti Doctor. La foto no se guarda: se analiza y se descarta. */
+export const plantDiagnoses = sqliteTable(
+  "plant_diagnoses",
+  {
+    id: id(),
+    plantId: text("plant_id")
+      .notNull()
+      .references(() => plants.id, { onDelete: "cascade" }),
+    status: text("status", { enum: DIAGNOSIS_STATUSES }).notNull(),
+    /** Cuánta luz dijo la persona que recibe la planta. null = no lo dijo. */
+    light: text("light", { enum: LIGHT_LEVELS }),
+    result: text("result", { mode: "json" }).$type<Diagnosis>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("plant_diagnoses_plant_idx").on(t.plantId, t.createdAt),
+    check("plant_diagnoses_status_chk", sql`${t.status} in (${inList(DIAGNOSIS_STATUSES)})`),
+    check("plant_diagnoses_light_chk", sql`${t.light} in (${inList(LIGHT_LEVELS)})`),
+  ],
+)
+
+export const AI_FEATURES = ["plant_doctor"] as const
+export type AiFeature = (typeof AI_FEATURES)[number]
+
+/**
+ * Consumo de IA: una fila por llamada. Es a la vez la medición y el tope por
+ * cuenta (`server/ai/usage.ts`). No guarda la planta ni el contenido, y queda
+ * aunque la planta se borre: si no, borrarla devolvería cupo.
+ */
+export const aiUsage = sqliteTable(
+  "ai_usage",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    feature: text("feature", { enum: AI_FEATURES }).notNull(),
+    model: text("model").notNull(),
+    /** null = la llamada está en curso, o se cortó sin que sepamos cuánto gastó. */
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    /** Millonésimas de dólar, con el precio del momento. */
+    costMicros: integer("cost_micros"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ai_usage_user_idx").on(t.userId, t.feature, t.createdAt)],
+)
+
 export type User = typeof users.$inferSelect
 export type Plant = typeof plants.$inferSelect
 export type CareActivity = typeof careActivities.$inferSelect
 export type Schedule = typeof schedules.$inferSelect
 export type PlantPhoto = typeof plantPhotos.$inferSelect
+export type PlantDiagnosis = typeof plantDiagnoses.$inferSelect

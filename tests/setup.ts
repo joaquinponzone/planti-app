@@ -18,6 +18,7 @@ process.env.TURSO_DATABASE_URL = `file:${join(dir, "test.db")}`
 delete process.env.TURSO_AUTH_TOKEN
 delete process.env.RESEND_API_KEY // los emails se imprimen en consola (ver server/auth/email.ts)
 delete process.env.VERCEL
+delete process.env.ANTHROPIC_API_KEY // ningún test llama al modelo de verdad: cuesta plata
 
 const client = createClient({ url: process.env.TURSO_DATABASE_URL })
 await migrate(drizzle(client), { migrationsFolder: join(import.meta.dir, "../server/db/migrations") })
