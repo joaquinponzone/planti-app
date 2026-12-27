@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 
 import { CareActivityDialog, ACTIVITIES_WITH_NOTES } from "@/components/care/care-activity-dialog"
+import { PlantDoctor, type DiagnosisItem } from "@/components/doctor/plant-doctor"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -90,9 +91,12 @@ function QuickActivityButton({
 export function PlantDetailView({
   plant,
   activities,
+  diagnoses,
 }: {
   plant: { id: string; name: string; location: string | null }
   activities: Activity[]
+  /** null = la cuenta no tiene acceso a la IA. */
+  diagnoses: DiagnosisItem[] | null
 }) {
   const [activityToDelete, setActivityToDelete] = useState<string | null>(null)
   const [deleting, startDeleting] = useTransition()
@@ -175,6 +179,8 @@ export function PlantDetailView({
             {quickError}
           </p>
         )}
+
+        {diagnoses && <PlantDoctor plantId={plant.id} diagnoses={diagnoses} />}
 
         <div className="border-4 border-black bg-card/20 neo-brutalist-shadow">
           <h2 className="p-4 text-xl font-bold border-b-2 border-black bg-primary text-primary-foreground">Historial de cuidados</h2>

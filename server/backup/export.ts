@@ -9,6 +9,7 @@ import { careActivities, plants, schedules, users } from "@/server/db/schema"
 /**
  * Todos los datos de un usuario, en el formato v2 que entiende `planImport`.
  * Incluye las plantas archivadas: es un backup, no lo que se ve en pantalla.
+ * Faltan los diagnósticos del Planti Doctor: el formato v2 no los contempla.
  * No incluye el email ni nada de la cuenta (contraseña, sesiones, tokens):
  * el archivo se puede importar en cualquier cuenta.
  */

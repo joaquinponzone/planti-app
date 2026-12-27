@@ -7,7 +7,8 @@ import { BackupError, planImportFromText } from "@/lib/backup"
 import { requireUser } from "@/lib/dal"
 import { applyImport, type ImportResult } from "@/server/backup/import"
 import { db } from "@/server/db"
-import { CareActivitySchema, PlantSchema, ThresholdsSchema } from "@/lib/plant-validation"
+import { CareActivitySchema, DiagnosisRequestSchema, PlantSchema, ThresholdsSchema } from "@/lib/plant-validation"
+import * as doctor from "@/server/doctor/diagnose"
 import * as plants from "@/server/plants/mutations"
 
 /**
@@ -80,6 +81,28 @@ export async function removeCareActivity(plantId: string, activityId: string): P
   await plants.removeCareActivity(user.id, activityId)
   revalidatePath("/")
   revalidatePath(`/plant/${plantId}`)
+}
+
+/** Planti Doctor. El acceso se chequea acá: esconder el botón no alcanza (D-017). */
+export async function diagnosePlant(plantId: string, formData: FormData): Promise<{ error?: string; id?: string }> {
+  const user = await requireUser()
+  if (!user.aiAccessAt) return { error: "Tu cuenta no tiene acceso al Planti Doctor." }
+
+  const parsed = DiagnosisRequestSchema.safeParse({
+    photo: formData.get("photo"),
+    light: formData.get("light"),
+    notes: formData.get("notes"),
+  })
+  if (typeof plantId !== "string") return { error: "No encontramos esa planta" }
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
+
+  const photo = new Uint8Array(await parsed.data.photo.arrayBuffer())
+  // Los primeros bytes de todo JPEG. El tipo que declara el pedido lo escribe quien lo manda.
+  if (photo[0] !== 0xff || photo[1] !== 0xd8 || photo[2] !== 0xff) return { error: "No pudimos abrir esa foto. Probá con otra." }
+
+  const result = await doctor.diagnosePlant(user, plantId, { ...parsed.data, photo })
+  if ("id" in result) revalidatePath(`/plant/${plantId}`)
+  return result
 }
 
 export async function updateThresholds(_prev: ActionState, formData: FormData): Promise<ActionState> {
