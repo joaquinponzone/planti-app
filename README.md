@@ -10,6 +10,7 @@ nube. Se puede instalar como app (PWA).
 - Turso (libSQL) con Drizzle ORM y migraciones versionadas
 - Auth propia: email y contraseña, sesión en un JWT firmado (`jose`), contraseñas con bcrypt
 - Resend para los emails (confirmar cuenta, recuperar contraseña)
+- Planti Doctor: análisis de fotos con Claude (AI SDK), sólo para cuentas con acceso a la IA
 - Tailwind CSS con componentes de Radix/shadcn
 - bun para instalar, correr scripts y testear
 - Deploy en Vercel
@@ -37,6 +38,7 @@ Ver [`.env.example`](.env.example).
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | opcionales (sin ellas, `local.db`) | obligatorias |
 | `AUTH_SECRET` | opcional | obligatoria, 32 caracteres o más |
 | `RESEND_API_KEY`, `RESEND_FROM_DOMAIN` | opcionales (sin ellas, consola) | obligatorias |
+| `ANTHROPIC_API_KEY` | opcional (sin ella, el Planti Doctor no analiza) | sólo Production; cada análisis se cobra |
 | `APP_URL` | opcional | opcional (por defecto, el dominio de producción) |
 
 En Vercel, Preview necesita su propia base y su propio `AUTH_SECRET`, distintos de los de

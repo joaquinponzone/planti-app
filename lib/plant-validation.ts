@@ -1,4 +1,5 @@
 import { CARE_ACTIVITY_TYPES } from "./care"
+import { LIGHT_LEVELS, MAX_DOCTOR_NOTES_LENGTH, MAX_PHOTO_BYTES } from "./doctor"
 import { z } from "./zod"
 
 /** Topes de texto. También los usa la importación de backups (`lib/backup.ts`). */
@@ -26,6 +27,16 @@ export const CareActivitySchema = z.object({
   plantId: z.string().min(1),
   type: z.enum(CARE_ACTIVITY_TYPES),
   notes: optionalText(MAX_NOTES_LENGTH),
+})
+
+/** La foto ya viene achicada y en JPEG (`lib/shrink-photo.ts`): otra cosa no salió de la pantalla. */
+export const DiagnosisRequestSchema = z.object({
+  photo: z
+    .instanceof(Blob, { error: "Elegí una foto" })
+    .refine((p) => p.size > 0, "Elegí una foto")
+    .refine((p) => p.size <= MAX_PHOTO_BYTES, "La foto es muy pesada. Probá con otra."),
+  light: z.enum(LIGHT_LEVELS).nullable(),
+  notes: optionalText(MAX_DOCTOR_NOTES_LENGTH),
 })
 
 export const ThresholdsSchema = z

@@ -46,7 +46,7 @@ export async function restorePlant(userId: string, plantId: string): Promise<boo
   return rows.length > 0
 }
 
-/** Borra la planta; sus cuidados, rutinas y fotos caen en cascada. */
+/** Borra la planta; sus cuidados, rutinas, fotos y diagnósticos caen en cascada. */
 export async function deletePlant(userId: string, plantId: string): Promise<boolean> {
   const rows = await db
     .delete(plants)

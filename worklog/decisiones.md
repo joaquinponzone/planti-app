@@ -4,6 +4,30 @@ La más nueva arriba. Una decisión revertida no se borra: se marca **reemplazad
 
 ---
 
+## D-025 · Planti Doctor: Sonnet 5.6, directo a Anthropic, sin guardar la foto
+
+2026-12-26
+
+**Decisión:** el análisis de fotos usa Claude Sonnet 5.6 con el AI SDK y una clave de Anthropic.
+Se guarda el diagnóstico, no la foto. Cada cuenta puede hacer 5 análisis cada 24 horas y 30 cada
+30 días.
+
+**Por qué:** en la comparación acertó de entrada tanto como Opus por la mitad del precio, y Haiku
+confundió exceso con falta de riego ([entrada](2026-12-26-planti-doctor.md)). Sin guardar la foto,
+la función no depende del paso 7.
+
+**Reglas:**
+- El consumo se anota antes de llamar al modelo, y contar y anotar es una sola sentencia. Si el
+  proveedor rechaza el pedido, el cupo vuelve; si se corta sin respuesta, no.
+- `ai_usage` no se borra con la planta: si no, borrarla devolvería cupo.
+- Al modelo van la foto y los datos de esa planta. Nunca el email ni otras plantas.
+- Los errores del SDK traen el pedido entero: al log van sólo el nombre, el código y el mensaje.
+- Ningún test llama al modelo de verdad.
+
+**Descartado:** Vercel AI Gateway (permite un tope de gasto por proyecto, pero suma una cuenta con
+créditos aparte; con el AI SDK, cambiar después es poco) y guardar la foto (necesita separar
+antes el Blob de Preview, ver paso 7).
+
 ## D-024 · Las archivadas se ven y se restauran, pero la app no archiva
 
 2026-12-26
